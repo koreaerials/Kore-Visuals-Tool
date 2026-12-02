@@ -1580,6 +1580,63 @@ html[data-theme] .gs-card p{color:var(--text-2)}
 html[data-theme] #dash-widgets .card{grid-column:auto}
 html[data-theme] #dash-widgets .dv-main{grid-column:1/-1}
 @media(min-width:1101px){html[data-theme] #dash-widgets .dv-main{grid-column:auto}}
+
+/* ══ ELEVATION LAYER (Dec 2026) ═════════════════════════════════
+   Three depth levels shared by every tab, so surfaces read as stacked instead of flat:
+   1 = resting cards/tables, 2 = hovered/active rows + menus, 3 = modals.
+   Dark mode uses a lifted surface + top highlight (shadows barely show on black);
+   light mode uses soft drop shadows. */
+html[data-theme]{
+  --elev-1:inset 0 1px 0 rgba(255,255,255,0.035),0 1px 2px rgba(0,0,0,0.45),0 6px 18px rgba(0,0,0,0.22);
+  --elev-2:inset 0 1px 0 rgba(255,255,255,0.06),0 2px 6px rgba(0,0,0,0.45),0 16px 40px rgba(0,0,0,0.55);
+  --elev-3:inset 0 1px 0 rgba(255,255,255,0.06),0 24px 70px rgba(0,0,0,0.7);
+  --row-hover:rgba(255,255,255,0.045);--row-active:rgba(255,162,76,0.07);
+  --menu-bg:#23272E;
+}
+html[data-theme="light"]{
+  --elev-1:0 1px 2px rgba(16,18,24,0.06),0 4px 14px rgba(16,18,24,0.045);
+  --elev-2:0 2px 6px rgba(16,18,24,0.08),0 14px 34px rgba(16,18,24,0.14);
+  --elev-3:0 24px 70px rgba(16,18,24,0.25);
+  --row-hover:rgba(0,0,0,0.03);--row-active:rgba(240,138,44,0.08);
+  --menu-bg:#FFFFFF;
+}
+/* level 1: resting surfaces */
+html[data-theme] .card,html[data-theme] .il-card,html[data-theme] .ld-card,html[data-theme] .docs-card,html[data-theme] .cl-card,
+html[data-theme] .mail-list,html[data-theme] .mail-read,html[data-theme] .ld-goal,html[data-theme] .ld-seg,html[data-theme] .gbp-btn{box-shadow:var(--elev-1)}
+/* clickable cards lift on hover */
+html[data-theme] .cl-card,html[data-theme] .ld-card,html[data-theme] .docs-card,html[data-theme] .il-card{transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease}
+@media (hover:hover){
+  html[data-theme] .cl-card:hover,html[data-theme] .ld-card:hover,html[data-theme] .docs-card:hover,html[data-theme] .il-card:hover{transform:translateY(-1px);box-shadow:var(--elev-2);border-color:var(--line-2)}
+}
+/* table rows: hover tint + accent edge, and stay lit while their ⋮ menu is open */
+html[data-theme] tbody tr td{transition:background-color .12s ease}
+html[data-theme] tbody tr:hover td{background:var(--row-hover)}
+html[data-theme] tbody tr:hover td:first-child,html[data-theme] tbody tr.row-active td:first-child{box-shadow:inset 2px 0 0 var(--accent)}
+html[data-theme] tbody tr.row-active td{background:var(--row-active)}
+html[data-theme] tfoot tr:hover td{background:transparent}html[data-theme] tfoot tr:hover td:first-child{box-shadow:none}
+html[data-theme] .ld-card.row-active,html[data-theme] .cl-card.row-active,html[data-theme] .docs-card.row-active,html[data-theme] .il-card.row-active{border-color:rgba(255,162,76,0.45);box-shadow:var(--elev-2)}
+/* level 2: every floating menu */
+html[data-theme] .kebab-menu,html[data-theme] .ms-panel,html[data-theme] #qa-panel,html[data-theme] .ren-view-menu{background:var(--menu-bg);border:1px solid var(--line-2);box-shadow:var(--elev-2);border-radius:12px;padding:6px}
+html[data-theme] .kebab-menu.open{animation:kbIn .12s ease-out}
+@keyframes kbIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+html[data-theme] .kebab-item{border-radius:8px;padding:8px 10px;font-size:13px;gap:10px}
+html[data-theme] .kebab-item:hover{background:var(--hover);background:color-mix(in srgb,var(--text) 8%,transparent)}
+html[data-theme] .kebab-item svg{opacity:.75}
+html[data-theme] .kebab-danger:hover{background:rgba(255,107,94,0.12)}
+html[data-theme] .kebab-sep{margin:5px 6px;background:var(--line-2)}
+html[data-theme] .kebab-btn.on{background:var(--accent-soft);color:var(--accent-text);border-color:rgba(255,162,76,0.45)}
+html[data-theme] .mail-undo,html[data-theme] .toast{box-shadow:var(--elev-2)}
+/* level 3: modals and sheets */
+html[data-theme] .smod,html[data-theme] .modal,html[data-theme] .inv-prev-box{box-shadow:var(--elev-3)}
+/* selects inside table rows look like text until you hover/focus them */
+html[data-theme] td select.isel:not([class*="isel-status"]){background-color:transparent;border-color:transparent;box-shadow:none;padding-left:4px;transition:border-color .12s ease,background-color .12s ease}
+html[data-theme] tr:hover td select.isel:not([class*="isel-status"]),html[data-theme] td select.isel:focus{border-color:var(--line-2);background-color:var(--surface-2)}
+/* phone: filter chips keep their group labels, one scrollable row per group */
+@media(max-width:899px){
+  html[data-theme] .pv-fbar{display:flex;flex-wrap:wrap;gap:6px 6px;align-items:center}
+  html[data-theme] .pv-fbar .lbl{display:inline-block!important;flex-basis:100%;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin:6px 0 0!important}
+  html[data-theme] .pv-fbar .lbl:first-child{margin-top:0!important}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.js"></script>
 <script>
@@ -2363,8 +2420,9 @@ let _kebabOpen = null
 
 function closeKebabs() {
   if (_kebabOpen) {
-    const { btn, menu, home } = _kebabOpen
+    const { btn, menu, home, row } = _kebabOpen
     _kebabOpen = null
+    row?.classList.remove('row-active')
     menu.classList.remove('open')
     menu.style.left = menu.style.top = ''
     btn.classList.remove('on')
@@ -2389,7 +2447,8 @@ function toggleKebab(ev, btn) {
   document.body.appendChild(menu)
   menu.classList.add('open')
   btn.classList.add('on')
-  _kebabOpen = { btn, menu, home }
+  const row = btn.closest('tr, .ld-card, .cl-card, .docs-card, .il-card, .mail-rw'); row?.classList.add('row-active')
+  _kebabOpen = { btn, menu, home, row }
   const r = btn.getBoundingClientRect()
   const mw = menu.offsetWidth, mh = menu.offsetHeight
   let left = r.right - mw, top = r.bottom + 6
