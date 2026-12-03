@@ -1679,6 +1679,16 @@ button.ldc-stat{cursor:pointer}button.ldc-stat:hover{border-color:var(--accent)}
 .ldc-stat .ld-goal-bar{margin:6px 0 0}.ldc-stat.hit .ld-goal-bar i{background:var(--green)}
 .ldc-of{font-size:13px;color:var(--text-2);font-weight:500}.ldc-a{color:var(--green)}
 @media(max-width:899px){.ldc-grid{grid-template-columns:1fr 1fr}}
+.smod.smod-scroll{max-height:min(85vh,calc(100dvh - 40px))}
+.smod.smod-scroll .smod-body{overscroll-behavior:contain;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.smod.smod-scroll .smod-hdr{margin-bottom:0;padding-bottom:14px;border-bottom:1px solid var(--line,var(--card-border))}
+.smod.smod-scroll .smod-body{padding-top:14px}
+html[data-theme] .smod.smod-scroll .smod-footer{background:var(--surface)}
+.ld-sec{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3,var(--text-2));margin:6px 0 10px;padding-top:4px}
+.ld-sec:not(:first-of-type){margin-top:14px;padding-top:14px;border-top:1px solid var(--line,var(--card-border))}
+body:has(.smod-overlay.open) #botbar{display:none!important}
+@media(max-width:899px){html[data-theme] .smod.smod-scroll{max-height:92dvh}html[data-theme] .smod.smod-scroll .smod-body{margin:0 -18px;padding:14px 18px 2px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.js"></script>
 <script>
@@ -2275,20 +2285,28 @@ button.ldc-stat{cursor:pointer}button.ldc-stat:hover{border-color:var(--accent)}
 
   <!-- JOB FORM MODAL -->
   <div class="smod-overlay" id="ld-overlay" onclick="if(event.target===this)leadCancel()">
-    <div class="smod" style="max-width:520px">
+    <div class="smod smod-scroll ld-modal" style="max-width:600px">
       <div class="smod-hdr"><span class="smod-ttl" id="ld-ttl">New lead</span><button class="smod-close" onclick="leadCancel()">&#x2715;</button></div>
+      <div class="smod-body">
       <input type="hidden" id="ld-id">
+      <div class="ld-sec">Contact</div>
       <div class="ld-grid">
         <div class="smod-row"><div class="smod-lbl">Name <span style="color:var(--red)">*</span></div><input id="ld-name" placeholder="Person's name"></div>
         <div class="smod-row"><div class="smod-lbl">Company</div><input id="ld-company" placeholder="Business or brand"></div>
         <div class="smod-row"><div class="smod-lbl">Email</div><input id="ld-email" type="email" placeholder="name@email.com"></div>
         <div class="smod-row"><div class="smod-lbl">Phone</div><input id="ld-phone" type="tel" placeholder="(516) 555-0123"></div>
         <div class="smod-row"><div class="smod-lbl">Instagram</div><input id="ld-ig" placeholder="@handle"></div>
+        </div>
+      <div class="ld-sec">Deal</div>
+      <div class="ld-grid">
         <div class="smod-row"><div class="smod-lbl">Type of work</div><select id="ld-cat"></select></div>
         <div class="smod-row"><div class="smod-lbl">Source</div><select id="ld-source"></select></div>
         <div class="smod-row"><div class="smod-lbl">Status</div><select id="ld-status"></select></div>
         <div class="smod-row"><div class="smod-lbl">Quote ($)</div><input id="ld-quote" type="number" min="0" step="1" placeholder="0"></div>
         <div class="smod-row"><div class="smod-lbl">Next follow-up</div><input id="ld-next" type="date"></div>
+        </div>
+      <div class="ld-sec">Outreach</div>
+      <div class="ld-grid">
         <div class="smod-row"><div class="smod-lbl">Tier</div><select id="ld-tier"><option value="">Not set</option><option value="A">A · $3k+ or recurring</option><option value="B">B · $1k-3k</option><option value="C">C · Under $1k / portfolio</option></select></div>
         <div class="smod-row"><div class="smod-lbl">Est. value ($)</div><input id="ld-est" type="number" min="0" step="50" placeholder="0"></div>
         <div class="smod-row"><div class="smod-lbl">Event date</div><input id="ld-event" type="date"></div>
@@ -2297,8 +2315,10 @@ button.ldc-stat{cursor:pointer}button.ldc-stat:hover{border-color:var(--accent)}
       <div class="smod-row"><div class="smod-lbl">Why it was flagged</div><input id="ld-why" placeholder="e.g. Groundbreaking on a 40-unit build in Patchogue, developer posts progress videos"></div>
       <div class="smod-row"><div class="smod-lbl">Source link</div><input id="ld-signal" type="url" placeholder="News article, permit, event page, listing"></div>
       <div class="smod-row"><div class="smod-lbl">AI draft <span class="ld-hint">subject line, blank line, then the message</span></div><textarea id="ld-draft" class="er-ta" rows="3" oninput="erGrow(this)" placeholder="Subject line&#10;&#10;Hi ..."></textarea></div>
-      <div class="smod-row"><div class="smod-lbl">Notes</div><textarea id="ld-notes" rows="3" placeholder="What they want, budget, dates..."></textarea></div>
+      <div class="ld-sec">Notes</div>
+      <div class="smod-row"><div class="smod-lbl" style="display:none">Notes</div><textarea id="ld-notes" rows="3" placeholder="What they want, budget, dates..."></textarea></div>
       <div id="ld-hist"></div>
+      </div>
       <div class="smod-footer">
         <button class="btn btn-g" onclick="leadSave()" style="flex:1">Save</button>
         <button class="btn btn-s" onclick="leadCancel()">Cancel</button>
