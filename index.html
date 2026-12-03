@@ -11530,6 +11530,20 @@ function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch 
 let _opp = { copied: new Set(), list: lsGet(K_OPPS, null), open: null, view: 'review', busy: false, err: '', pullAt: 0, missing: false, hidden: new Set(), acting: false, rejOpen: false, rejReason: '', fb: null, sentAt: 0 }
 
 // ── Row-level Sheets helpers (append / update / delete one row; never a full rewrite) ──
+// webLock: one holder at a time across every open tab/window of the app (Web Locks API).
+// ifAvailable: true = skip (returns null) when another window already holds it.
+function webLock(name, fn, opts = {}) {
+  if (!navigator.locks?.request) return fn()
+  return navigator.locks.request('kore:' + name, opts, lock => lock === null ? null : fn())
+}
+// Append unless a row with this id is already in the tab (fresh read). Returns false when skipped.
+async function shAppendOnce(tab, cols, obj) {
+  return webLock('app:' + tab, async () => {
+    const cur = await shEnsureTab(tab, cols), ci = cur.head.indexOf('id'), id = String(obj.id ?? '').trim()
+    if (id && ci >= 0 && cur.rows.some(r => String(r?.[ci] ?? '').trim() === id)) return false
+    await shAppend(tab, cols, obj); return true
+  })
+}
 const shBase = () => `https://sheets.googleapis.com/v4/spreadsheets/${GS_SPREADSHEET_ID}`
 const shQ = tab => `'${tab.replace(/'/g, "''")}'`
 const shStr = v => v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v)
@@ -11572,15 +11586,39 @@ async function shSheetId(tab) {
   }
   return _shIds[tab]
 }
-// Deletes the first row whose object (by header) matches pred. Reads first, so the row index is current.
-async function shDeleteWhere(tab, pred) {
-  const cur = await shRead(tab); if (!cur) return false
-  const i = cur.rows.findIndex(r => r && pred(shObj(cur.head, r, cur.head.includes('id') ? cur.head : OPP_COLS)))
-  if (i < 0) return false
-  const sid = await shSheetId(tab); if (sid == null) throw new Error(`No ${tab} tab`)
-  const r = await gsReqRetry(`${shBase()}:batchUpdate`, { method: 'POST', body: JSON.stringify({ requests: [{ deleteDimension: { range: { sheetId: sid, dimension: 'ROWS', startIndex: i + 1, endIndex: i + 2 } } }] }) })
-  if (!r?.ok) throw new Error(`Could not remove the row from ${tab}`)
-  return true
+// Deletes the row whose object (by header) matches pred. Safe against stale row numbers:
+// deletes on a tab run one at a time, and right before deleting, the id cell at that row number is
+// re-read; if it isn't exactly the id that was matched (another device or a second click already
+// removed/shifted rows), nothing is deleted. Rows without an id are never deleted by row number.
+const _shDelLock = new Map()
+function shDeleteWhere(tab, pred) {
+  const run = (_shDelLock.get(tab) || Promise.resolve()).catch(() => {}).then(() => webLock('del:' + tab, () => shDeleteNow(tab, pred)))
+  _shDelLock.set(tab, run)
+  run.catch(() => {}).finally(() => { if (_shDelLock.get(tab) === run) _shDelLock.delete(tab) })
+  return run
+}
+function shColA1(i) { let n = i + 1, s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26) } return s }
+async function shDeleteNow(tab, pred) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const cur = await shRead(tab); if (!cur) return false
+    const ci = cur.head.indexOf('id'); if (ci < 0) throw new Error(`${tab} has no id column, not deleting by row number`)
+    const i = cur.rows.findIndex(r => r && pred(shObj(cur.head, r, cur.head)))
+    if (i < 0) return false
+    const id = String(cur.rows[i][ci] ?? '').trim()
+    if (!id) throw new Error(`That ${tab} row has no id, not deleting by row number`)
+    if (cur.rows.filter(r => String(r?.[ci] ?? '').trim() === id).length > 1) console.warn(`${tab}: id ${id} appears more than once, deleting one copy`)
+    // verify: the id cell at this exact row, read again right before the delete
+    const cell = shColA1(ci) + (i + 2)
+    const v = await gsReqRetry(`${shBase()}/values/${encodeURIComponent(shQ(tab) + '!' + cell)}`)
+    if (!v?.ok) throw new Error(`Could not check the ${tab} row before deleting`)
+    const now = String(((await v.json()).values || [[]])[0]?.[0] ?? '').trim()
+    if (now !== id) { console.warn(`${tab}: row ${i + 2} is now "${now}", expected "${id}". Re-reading instead of deleting.`); continue }
+    const sid = await shSheetId(tab); if (sid == null) throw new Error(`No ${tab} tab`)
+    const r = await gsReqRetry(`${shBase()}:batchUpdate`, { method: 'POST', body: JSON.stringify({ requests: [{ deleteDimension: { range: { sheetId: sid, dimension: 'ROWS', startIndex: i + 1, endIndex: i + 2 } } }] }) })
+    if (!r?.ok) throw new Error(`Could not remove the row from ${tab}`)
+    return true
+  }
+  return false   // rows kept moving: leave it, the row stays hidden here and is retried later
 }
 // Updates fields on the row with this id (only that row is written). false = row not found.
 async function shUpdateById(tab, cols, id, patch) {
@@ -11852,6 +11890,7 @@ function oppReSubject(subj, o) {
 function oppAfterDetail() { oppGalCheck() }
 function oppGalCheck() { const g = document.getElementById('opp-gal'); if (g && !g.querySelector('img')) g.remove() }
 function oppRenderActs() { const o = oppFind(_opp.open); if (!o) return; const tmp = document.createElement('div'); tmp.innerHTML = oppDetailHtml(o); const a = document.getElementById('opp-acts'), b = tmp.querySelector('#opp-acts'); if (a && b) a.replaceWith(b) }
+function oppLockActs(label) { document.querySelectorAll('#opp-acts button, #opp-acts select').forEach(b => { b.disabled = true }); const a = document.getElementById('opp-approve'); if (a && label) a.textContent = label }
 function oppRejectStart() { if (!fbFitOk()) return; _opp.rejOpen = true; oppRenderActs() }
 function oppRejReason(r) { _opp.rejReason = _opp.rejReason === r ? '' : r; oppRenderActs() }
 function oppZoom(i) {
@@ -11898,12 +11937,19 @@ function oppLeadFrom(o, d) {
     category: cat, source: 'Outreach', status: 'Target', quote: 0, nextFollowUp: '', lastContact: '', notes: o.summary || '', clientName: '', jobId: '', closedAt: '', lostReason: '',
     tier: o.tier, estValue: o.estValue, eventDate: o.eventDate, why: o.whyFlagged || '', signalUrl: o.sources[0]?.url || '', draft: '', foundBy: 'engine' }
 }
-async function oppRemoveRow(o) {
-  if (await shDeleteWhere(OPP_TAB, x => oppKey(x) === o.id)) return
+const _oppRemoving = new Map()
+function oppRemoveRow(o) {   // single-fire per opportunity: a repeat call waits for (and returns) the first one
+  if (_oppRemoving.has(o.id)) return _oppRemoving.get(o.id)
+  const run = oppRemoveRowNow(o).finally(() => _oppRemoving.delete(o.id))
+  _oppRemoving.set(o.id, run); return run
+}
+async function oppRemoveRowNow(o) {
+  const rid = String(o.rid || '').trim()
+  if (await shDeleteWhere(OPP_TAB, x => rid ? String(x.id || '').trim() === rid : oppKey(x) === o.id)) return
   // not found = already gone (engine cleanup or another device); nothing to do
 }
 async function oppApprove() {
-  const o = oppFind(_opp.open); if (!o || _opp.acting) return
+  const o = oppFind(_opp.open); if (!o || _opp.acting || oppDone(o.id)) return
   if (!fbFitOk()) return
   if (!gsGetToken()) { toast('Sign in to Google first'); return }
   if (!mailHasScope()) { oppConnectGmail(() => oppApprove()); return }
@@ -11911,14 +11957,14 @@ async function oppApprove() {
   const d = oppDraftNow(o)
   if (!d.subject && !oppHtmlText(d.html)) { toast('The draft is empty'); return }
   const fbx = fbSnapshot(), btn = document.getElementById('opp-approve')
-  _opp.acting = true; if (btn) { btn.disabled = true; btn.textContent = 'Creating draft…' }
+  _opp.acting = true; oppLockActs('Creating draft…')
   let draft
   try {
     const sig = await gmSignature()
     const html = d.html + (sig ? `<br><div class="gmail_signature">${sig}</div>` : '')
     draft = await gm('/drafts', { method: 'POST', body: JSON.stringify({ message: { raw: oppMimeHtml({ to: d.to, subject: d.subject, html }) } }) })
   } catch (e) {
-    _opp.acting = false; if (btn) { btn.disabled = false; btn.innerHTML = `${icon('check-circle', 14)} Approve · create Gmail draft` }
+    _opp.acting = false; oppRenderActs()
     toast(e.message === 'GMAIL_API_OFF' ? 'The Gmail API is off for this Google project. Open the Inbox tab to turn it on.' : 'Gmail draft failed: ' + (e.message || e), 6000); return
   }
   const lead = oppLeadFrom(o, d); leadPut(lead)
@@ -11942,7 +11988,7 @@ async function oppApproveFollow(o) {
   const d = oppDraftNow(o), orig = oppOrig(o)
   if (!oppHtmlText(d.html)) { toast('The draft is empty'); return }
   const fbx = fbSnapshot(), btn = document.getElementById('opp-approve')
-  _opp.acting = true; if (btn) { btn.disabled = true; btn.textContent = 'Creating reply draft…' }
+  _opp.acting = true; oppLockActs('Creating reply draft…')
   let threadId = o.threadId || orig?.gmailThreadId || '', subject = oppReSubject(d.subject, o), to = d.to, headers = {}, draft, lost = false
   try {
     if (threadId) {
@@ -11963,7 +12009,7 @@ async function oppApproveFollow(o) {
     const message = { raw: oppMimeHtml({ to, subject, html, headers }) }; if (threadId) message.threadId = threadId
     draft = await gm('/drafts', { method: 'POST', body: JSON.stringify({ message }) })
   } catch (e) {
-    _opp.acting = false; if (btn) { btn.disabled = false; btn.innerHTML = `${icon('check-circle', 14)} Approve · create reply draft` }
+    _opp.acting = false; oppRenderActs()
     toast(e.message === 'GMAIL_API_OFF' ? 'The Gmail API is off for this Google project. Open the Inbox tab to turn it on.' : 'Gmail draft failed: ' + (e.message || e), 6000); return
   }
   const f = fbNew(o, 'followup-approved', fbx, { channel: 'email', leadId: orig?.leadId || '', followupOf: o.followupOf, gmailDraftId: draft.id || '', gmailThreadId: draft.message?.threadId || threadId, draftSubject: subject })
@@ -12019,10 +12065,10 @@ function oppCopyOpen() {
   _opp.copied.add(o.id); oppRenderActs()
 }
 async function oppMarkSent() {
-  const o = oppFind(_opp.open); if (!o || _opp.acting) return
+  const o = oppFind(_opp.open); if (!o || _opp.acting || oppDone(o.id)) return
   if (!fbFitOk()) return
   const d = oppDraftNow(o), fbx = fbSnapshot(), now = new Date().toISOString(), ch = OPP_CH[o.channel]?.l || o.channel
-  _opp.acting = true
+  _opp.acting = true; oppLockActs('Saving…')
   const kind = o.channel === 'phone' ? 'call' : 'note', label = `${oppIsFollow(o) ? 'Follow-up' : 'Reached out'} via ${ch}`
   let leadId = ''
   if (oppIsFollow(o)) {
@@ -12051,8 +12097,10 @@ async function oppMarkSent() {
 // ── Reject: Rejected tab + Feedback row + row removed, after a 6s Undo window ──
 const _oppRejT = new Map()
 function oppReject() {
-  const o = oppFind(_opp.open); if (!o) return
+  const o = oppFind(_opp.open); if (!o || _opp.acting) return
   if (!fbFitOk()) return
+  if (lsGet(K_OPP_PENDING, []).some(x => x.o.id === o.id)) return   // already rejected, waiting for its Undo window
+  oppLockActs()
   const p = { o, reason: _opp.rejReason, fb: fbSnapshot(), at: Date.now(), done: {} }
   p.fb.reasons = [...p.fb.reasons]
   lsSet(K_OPP_PENDING, [...lsGet(K_OPP_PENDING, []).filter(x => x.o.id !== o.id), p])
@@ -12066,8 +12114,15 @@ function oppReject() {
     renderOpps(); oppBadge(); oppDashRefresh(); toast('Back in review')
   })
 }
+const _oppCommitting = new Set()
 async function oppCommitReject(id) {
   _oppRejT.delete(id)
+  if (_oppCommitting.has(id)) return
+  _oppCommitting.add(id)
+  // another window of the app finishing the same reject holds the lock: skip, it does the work
+  try { await webLock('rej:' + id, () => oppCommitRejectNow(id), { ifAvailable: true }) } finally { _oppCommitting.delete(id) }
+}
+async function oppCommitRejectNow(id) {
   const all = lsGet(K_OPP_PENDING, []), p = all.find(x => x.o.id === id); if (!p) return
   const save = () => lsSet(K_OPP_PENDING, lsGet(K_OPP_PENDING, []).map(x => x.o.id === id ? p : x))
   const o = p.o
@@ -12075,7 +12130,7 @@ async function oppCommitReject(id) {
     if (!gsGetToken()) throw new Error('Not signed in')
     const fu = oppIsFollow(o)   // follow-ups: no Rejected-tab entry, Feedback decision 'followup-skipped'
     if (fu) p.done.rej = true
-    if (!p.done.rej) { await shAppend(REJ_TAB, REJ_COLS, { id: o.rid || o.id, title: o.title, company: oppCompany(o), address: o.address, url: o.sources?.[0]?.url || '', rejectedAt: today(), reason: p.reason || '' }); p.done.rej = true; save() }
+    if (!p.done.rej) { await shAppendOnce(REJ_TAB, REJ_COLS, { id: o.rid || o.id, title: o.title, company: oppCompany(o), address: o.address, url: o.sources?.[0]?.url || '', rejectedAt: today(), reason: p.reason || '' }); p.done.rej = true; save() }
     if (!p.done.fb) { const f = fbNew(o, fu ? 'followup-skipped' : 'rejected', { ...p.fb, reasons: new Set(p.fb.reasons) }, { createdAt: new Date(p.at).toISOString(), ...(fu ? { followupOf: o.followupOf, leadId: oppOrig(o)?.leadId || '' } : {}) }); p.done.fb = true; save(); try { await fbPush(f) } catch (e) { console.warn('feedback append', e) } }
     await oppRemoveRow(o)
     lsSet(K_OPP_PENDING, lsGet(K_OPP_PENDING, []).filter(x => x.o.id !== id))
@@ -12131,12 +12186,29 @@ function fbParse(head, r) {
 // Sheet rows win; local rows not in the sheet yet (_un) or with unsaved changes (_dirty) are kept and pushed
 async function fbLoad() {
   const cur = await shRead(FB_TAB)
-  const sheet = cur ? cur.rows.filter(r => r && r.some(c => String(c ?? '').trim())).map(r => fbParse(cur.head, r)) : []
+  const all = cur ? cur.rows.filter(r => r && r.some(c => String(c ?? '').trim())).map(r => fbParse(cur.head, r)) : []
+  const byId = new Map(); for (const f of all) byId.set(f.id, f)          // last copy wins
+  const sheet = [...byId.values()]
+  if (sheet.length < all.length) fbDedupeSheet().catch(e => console.warn('fbDedupe', e))
   const ids = new Set(sheet.map(f => f.id)), local = fbAll()
   const out = sheet.map(f => { const l = local.find(x => x.id === f.id); return l?._dirty ? { ...f, ...l } : f })
   for (const l of local) if (!ids.has(l.id) && l._un) out.push(l)
   fbSave(out)
   for (const f of out) { if (f._un) fbPush(f).catch(() => {}); else if (f._dirty) fbPatch(f.id, {}) }
+}
+// Removes extra rows that share an id (left over from earlier double saves). One read per delete, and
+// it only deletes while that id still has more than one row, so the last copy is never removed.
+async function fbDedupeSheet() {
+  for (let guard = 0; guard < 50; guard++) {
+    const cur = await shRead(FB_TAB); if (!cur) return
+    const ci = cur.head.indexOf('id'); if (ci < 0) return
+    const seen = new Map(); let dupIdx = -1
+    cur.rows.forEach((r, i) => { const id = String(r?.[ci] ?? '').trim(); if (!id) return; if (seen.has(id) && dupIdx < 0) dupIdx = seen.get(id); else if (!seen.has(id)) seen.set(id, i) })
+    if (dupIdx < 0) return
+    const sid = await shSheetId(FB_TAB); if (sid == null) return
+    const r = await gsReqRetry(`${shBase()}:batchUpdate`, { method: 'POST', body: JSON.stringify({ requests: [{ deleteDimension: { range: { sheetId: sid, dimension: 'ROWS', startIndex: dupIdx + 1, endIndex: dupIdx + 2 } } }] }) })
+    if (!r?.ok) throw new Error('Could not remove a duplicate Feedback row')
+  }
 }
 function fbSnapshot() { const f = _opp.fb || { fit: 0, reasons: new Set(), note: '' }; return { fit: f.fit, reasons: new Set(f.reasons), note: (document.getElementById('fb-note')?.value ?? f.note ?? '').trim(), proof: (document.getElementById('fb-proof')?.value ?? f.proof ?? '').trim() } }
 function fbNew(o, decision, fbx, extra = {}) {
@@ -12149,30 +12221,31 @@ function fbNew(o, decision, fbx, extra = {}) {
   if (pend) { f.id = pend.id; f.createdAt = extra.createdAt || pend.createdAt; f._un = pend._un; f._dirty = !pend._un; fbSave(fbAll().map(x => x.id === pend.id ? f : x)); return f }
   fbSave([...fbAll(), f]); return f
 }
-async function fbPush(f) {
-  f = fbAll().find(x => x.id === f.id) || f
-  const { _un, _dirty, ...row } = f
-  if (!_un) { const { id, ...rest } = row; if (await shUpdateById(FB_TAB, FB_COLS, id, rest)) { fbSave(fbAll().map(x => x.id === f.id ? { ...x, _dirty: false } : x)); return } }
-  await shAppend(FB_TAB, FB_COLS, row)
-  fbSave(fbAll().map(x => x.id === f.id ? { ...x, _un: false, _dirty: false } : x))
+// Idempotent: pushes for the same id run one after another, and each one updates the row with that
+// id when it is already in the sheet (fresh read), appending only when it isn't. So a double tap, an
+// app refresh during a save, or a retry can never write a second row with the same id.
+const _fbLock = new Map()
+function fbPush(f) {
+  const id = f.id
+  const run = (_fbLock.get(id) || Promise.resolve()).catch(() => {}).then(() => webLock('fb:' + id, () => fbPushNow(id)))
+  _fbLock.set(id, run)
+  run.catch(() => {}).finally(() => { if (_fbLock.get(id) === run) _fbLock.delete(id) })
+  return run
+}
+async function fbPushNow(id) {
+  const f = fbAll().find(x => x.id === id); if (!f) return
+  const { _un, _dirty, ...row } = f, { id: _id, ...rest } = row
+  if (!(await shUpdateById(FB_TAB, FB_COLS, id, rest))) await shAppend(FB_TAB, FB_COLS, row)
+  fbSave(fbAll().map(x => x.id === id ? { ...x, _un: false, _dirty: false } : x))
 }
 // Patch one Feedback row: local at once, then that one row in Sheets (debounced per row)
 const _fbT = new Map()
 function fbPatch(id, patch) {
   const xs = fbAll(), i = xs.findIndex(x => x.id === id); if (i < 0) return
   xs[i] = { ...xs[i], ...patch, updatedAt: Object.keys(patch).length ? new Date().toISOString() : xs[i].updatedAt, _dirty: true }; fbSave(xs)
-  if (xs[i]._un || !gsGetToken()) return   // the pending append carries it
+  if (!gsGetToken()) return   // pushed on the next load (fbLoad)
   clearTimeout(_fbT.get(id))
-  _fbT.set(id, setTimeout(async () => {
-    _fbT.delete(id)
-    const f = fbAll().find(x => x.id === id); if (!f) return
-    const { _un, _dirty, id: fid, ...row } = f
-    try {
-      const ok = await shUpdateById(FB_TAB, FB_COLS, id, row)
-      if (!ok) await shAppend(FB_TAB, FB_COLS, { id: fid, ...row })
-      fbSave(fbAll().map(x => x.id === id ? { ...x, _dirty: false } : x))
-    } catch (e) { console.warn('fbPatch', e) }
-  }, 1500))
+  _fbT.set(id, setTimeout(() => { _fbT.delete(id); fbPush({ id }).catch(e => console.warn('fbPatch', e)) }, 1500))
 }
 
 // Feedback form in the Opportunity detail view
