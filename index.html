@@ -1678,6 +1678,7 @@ textarea.er-ta{width:100%;box-sizing:border-box;min-height:62px;resize:vertical;
 button.ldc-stat{cursor:pointer}button.ldc-stat:hover{border-color:var(--accent)}
 .ldc-stat .ld-goal-bar{margin:6px 0 0}.ldc-stat.hit .ld-goal-bar i{background:var(--green)}
 .ldc-of{font-size:13px;color:var(--text-2);font-weight:500}.ldc-a{color:var(--green)}
+.ldc-due{color:var(--orange)}
 @media(max-width:899px){.ldc-grid{grid-template-columns:1fr 1fr}}
 .smod.smod-scroll{max-height:min(85vh,calc(100dvh - 40px))}
 .smod.smod-scroll .smod-body{overscroll-behavior:contain;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
@@ -1785,6 +1786,35 @@ body:has(.smod-overlay.open) #botbar{display:none!important}
 .push-pill.warn{background:rgba(255,159,10,.16);color:#ff9f0a}
 .push-hint{margin-top:8px;padding:9px 11px;border-radius:10px;font-size:12.5px;line-height:1.45;background:rgba(255,159,10,.1);border:1px solid rgba(255,159,10,.3);color:var(--text)}
 .push-test{margin-top:10px;width:100%}
+.opp-sched{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px;font-size:13px}
+.opp-sched.on,.opp-sched.due{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.opp-sched.on{border-color:rgba(108,180,255,.35);background:rgba(108,180,255,.08)}
+.opp-sched.due{border-color:rgba(245,196,81,.4);background:rgba(245,196,81,.08)}
+.opp-sched-chip{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.opp-sched-sp{flex:1}
+.opp-sched-pick{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;color:var(--text-2);font-size:12.5px}
+.opp-sched-pick input{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);color-scheme:light dark}
+.opp-sends{display:inline-flex;align-items:center;gap:4px}
+.opp-laanc{display:flex;flex-direction:column;gap:3px;padding-bottom:8px;margin-bottom:2px;border-bottom:1px dashed rgba(255,162,76,.35)}
+.opp-laanc a{color:var(--accent-text);font-weight:600;font-size:12.5px}
+.opp-orig{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-bottom:12px}
+.opp-orig summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;cursor:pointer;padding:8px 0;list-style:none}
+.opp-orig summary::-webkit-details-marker{display:none}
+.opp-orig summary::before{content:'▸';color:var(--text-3);font-size:11px}
+.opp-orig[open] summary::before{content:'▾'}
+.opp-orig summary .ld-sec{margin:0}
+.opp-orig-s{font-weight:600;font-size:13.5px}
+.opp-orig-b{font-size:13.5px;line-height:1.55;color:var(--text-2);border-top:1px solid var(--line);padding:10px 0 8px;overflow-wrap:anywhere}
+.opp-orig-b p{margin:0 0 8px}
+.fb-reply{margin-top:5px;font-size:13px;color:var(--text-2);font-style:italic;border-left:2px solid var(--green);padding-left:9px}
+.osc-card{margin-bottom:16px}
+.osc-body{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.osc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:4px}
+.osc-st{display:flex;flex-direction:column;gap:3px;background:var(--hover);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.osc-won .dv-mid{color:var(--green)}
+.osc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.osc-go{display:block;font-size:13px;font-weight:600;color:var(--accent-text)}
+@media(max-width:700px){.osc-grid{grid-template-columns:1fr 1fr}.opp-sched-sp{display:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.js"></script>
 <script>
@@ -2055,6 +2085,7 @@ body:has(.smod-overlay.open) #botbar{display:none!important}
     <div class="ld-bar">
       <div class="ld-seg" id="opp-seg">
         <button class="ld-seg-btn on" data-v="review" onclick="oppView('review')">Review</button>
+        <button class="ld-seg-btn" data-v="scheduled" onclick="oppView('scheduled')">Scheduled <span class="ld-cnt" id="opp-sched-cnt"></span></button>
         <button class="ld-seg-btn" data-v="feedback" onclick="oppView('feedback')">Feedback</button>
       </div>
     </div>
@@ -2812,9 +2843,9 @@ const SHEET_SCHEMA = {
   [K.leads]: {
     tab:  'Leads',
     // Columns 20-26 (tier…foundBy) are filled by the outreach engine; never reorder, only append
-    cols: ['id','name','company','email','phone','instagram','source','category','status','quote','nextFollowUp','lastContact','createdAt','notes','touches','clientName','jobId','closedAt','lostReason','tier','estValue','eventDate','why','signalUrl','draft','foundBy'],
-    toRow: o => [o.id, o.name||'', o.company||'', o.email||'', o.phone||'', o.instagram||'', o.source||'', o.category||'', o.status||'New', o.quote||'', o.nextFollowUp||'', o.lastContact||'', o.createdAt||'', o.notes||'', JSON.stringify(o.touches||[]), o.clientName||'', o.jobId||'', o.closedAt||'', o.lostReason||'', o.tier||'', o.estValue||'', o.eventDate||'', o.why||'', o.signalUrl||'', o.draft||'', o.foundBy||''],
-    toObj: r => ({ id: r[0], name: r[1]||'', company: r[2]||'', email: r[3]||'', phone: r[4]||'', instagram: r[5]||'', source: r[6]||'', category: r[7]||'', status: r[8]||'New', quote: +r[9]||0, nextFollowUp: r[10]||'', lastContact: r[11]||'', createdAt: r[12]||'', notes: r[13]||'', touches: (() => { try { return JSON.parse(r[14]||'[]') } catch { return [] } })(), clientName: r[15]||'', jobId: r[16]||'', closedAt: r[17]||'', lostReason: r[18]||'', tier: String(r[19]||'').trim().toUpperCase().slice(0, 1), estValue: +String(r[20]||'').replace(/[^0-9.]/g, '')||0, eventDate: ldDateCell(r[21]), why: r[22]||'', signalUrl: r[23]||'', draft: r[24]||'', foundBy: String(r[25]||'').trim().toLowerCase() }),
+    cols: ['id','name','company','email','phone','instagram','source','category','status','quote','nextFollowUp','lastContact','createdAt','notes','touches','clientName','jobId','closedAt','lostReason','tier','estValue','eventDate','why','signalUrl','draft','foundBy','quotedAt'],
+    toRow: o => [o.id, o.name||'', o.company||'', o.email||'', o.phone||'', o.instagram||'', o.source||'', o.category||'', o.status||'New', o.quote||'', o.nextFollowUp||'', o.lastContact||'', o.createdAt||'', o.notes||'', JSON.stringify(o.touches||[]), o.clientName||'', o.jobId||'', o.closedAt||'', o.lostReason||'', o.tier||'', o.estValue||'', o.eventDate||'', o.why||'', o.signalUrl||'', o.draft||'', o.foundBy||'', o.quotedAt||''],
+    toObj: r => ({ id: r[0], name: r[1]||'', company: r[2]||'', email: r[3]||'', phone: r[4]||'', instagram: r[5]||'', source: r[6]||'', category: r[7]||'', status: r[8]||'New', quote: +r[9]||0, nextFollowUp: r[10]||'', lastContact: r[11]||'', createdAt: r[12]||'', notes: r[13]||'', touches: (() => { try { return JSON.parse(r[14]||'[]') } catch { return [] } })(), clientName: r[15]||'', jobId: r[16]||'', closedAt: r[17]||'', lostReason: r[18]||'', tier: String(r[19]||'').trim().toUpperCase().slice(0, 1), estValue: +String(r[20]||'').replace(/[^0-9.]/g, '')||0, eventDate: ldDateCell(r[21]), why: r[22]||'', signalUrl: r[23]||'', draft: r[24]||'', foundBy: String(r[25]||'').trim().toLowerCase(), quotedAt: ldDateCell(r[26]) }),
   },
   [K.tpl]: {
     tab:  'Templates',
@@ -6907,7 +6938,9 @@ function leadsPull(force) {
   }).catch(e => console.warn('leadsPull', e))
 }
 function leadFind(id) { return leadsAll().find(l => l.id === id) }
-function leadPut(lead) { const list = leadsAll(); const i = list.findIndex(x => x.id === lead.id); if (i >= 0) list[i] = lead; else list.push(lead); save(K.leads, list); fbLeadChanged(lead) }
+function leadPut(lead) { const list = leadsAll(); const i = list.findIndex(x => x.id === lead.id); const prev = i >= 0 ? list[i] : null
+  if (lead.status === 'Quoted' && !lead.quotedAt && (!prev || prev.status !== 'Quoted')) lead.quotedAt = today()
+  if (i >= 0) list[i] = lead; else list.push(lead); save(K.leads, list); fbLeadChanged(lead) }
 function ldAddDays(d, n) { const x = toDate(d); x.setDate(x.getDate() + n); return toStr(x) }
 function ldDaysAgo(d) { return d ? Math.round((toDate(today()) - toDate(d)) / 864e5) : null }
 function ldDue(l, t = today()) { return LD_OPEN.includes(l.status) && l.nextFollowUp && l.nextFollowUp <= t }
@@ -7248,7 +7281,7 @@ function leadsCardHtml() {
   const fresh = all.filter(l => l.foundBy === 'engine' && (l.createdAt || '') >= ws).length
   const tierA = all.filter(l => l.tier === 'A' && l.status === 'Target').length
   const n = ldWeekTouches(), goal = ldGoal()
-  const big = load(K.jobs).filter(j => !['Lead', 'Quoted'].includes(j.stage) && +j.amount >= 5000 && (j.createdAt || j.filmingDate || '').slice(0, 7) === mon).length
+  const due = all.filter(l => LD_OPEN.includes(l.status) && l.nextFollowUp && l.nextFollowUp <= today()).length
   const bar = (v, max) => `<div class="ld-goal-bar"><i style="width:${Math.min(100, Math.round(v / max * 100))}%"></i></div>`
   return `<section class="card ldc-card">
     <div class="dv-card-h"><h3>Leads</h3><button class="dv-link" onclick="navTo('leads');leadView('targets')">Open pitch list →</button></div>
@@ -7256,7 +7289,7 @@ function leadsCardHtml() {
       <button class="ldc-stat" onclick="navTo('leads');_ldEngineOnly=true;_ldTier='all';leadView('targets')"><span class="dv-lbl">New from engine</span><span class="num dv-mid">${fresh}</span><span class="dv-tiny">this week</span></button>
       <button class="ldc-stat" onclick="navTo('leads');_ldEngineOnly=false;_ldTier='A';leadView('targets')"><span class="dv-lbl">Tier A waiting</span><span class="num dv-mid${tierA ? ' ldc-a' : ''}">${tierA}</span><span class="dv-tiny">to pitch</span></button>
       <div class="ldc-stat${n >= goal ? ' hit' : ''}"><span class="dv-lbl">Outreach this week</span><span class="num dv-mid">${n}<span class="ldc-of"> / ${goal}</span></span>${bar(n, goal)}</div>
-      <div class="ldc-stat${big >= 2 ? ' hit' : ''}"><span class="dv-lbl">$5k+ jobs this month</span><span class="num dv-mid">${big}<span class="ldc-of"> / 2</span></span>${bar(big, 2)}</div>
+      <button class="ldc-stat" onclick="navTo('leads');leadView('pipeline')"><span class="dv-lbl">Follow-ups due</span><span class="num dv-mid${due ? ' ldc-due' : ''}">${due}</span><span class="dv-tiny">${due ? 'reply today' : 'all caught up'}</span></button>
     </div>
   </section>`
 }
@@ -10258,6 +10291,7 @@ function renderDash() {
   </section>
 
   ${oppsCardHtml()}
+  ${outreachScoreHtml()}
   ${leadsCardHtml()}
   ${gbpCardHtml()}
 
@@ -11477,7 +11511,7 @@ function renderSocReels() {
 // row append, or a delete/update of the row found by id in a fresh read, so rows the engine adds
 // while the app is open are never lost. Columns are matched by header name (engine order wins).
 const OPP_TAB = 'Opportunities', REJ_TAB = 'Rejected', FB_TAB = 'Feedback'
-const OPP_COLS = ['id','foundAt','status','tier','estValue','category','title','eventType','summary','eventDetails','eventDate','address','contacts','history','whyFlagged','flightNotes','images','sources','draftTo','draftSubject','draftHtml','nextStep']
+const OPP_COLS = ['id','foundAt','status','tier','estValue','category','title','eventType','summary','eventDetails','eventDate','address','contacts','history','whyFlagged','flightNotes','images','sources','draftTo','draftSubject','draftHtml','nextStep','kind','sendOn','followupOf','threadId','proof','laanc']
 const REJ_COLS = ['id','title','company','address','url','rejectedAt','reason']
 const REJ_REASONS = ['Not my type of work', 'Too small', 'Too far', 'Already contacted', 'Other']
 const K_OPPS = 'dt_opps', K_OPP_EDITS = 'dt_opp_edits', K_OPP_PENDING = 'dt_opp_pending', K_GM_SIG = 'dt_gm_sig'
@@ -11561,6 +11595,8 @@ function oppFromRow(head, r) {
   o.estValue = +String(o.estValue).replace(/[^0-9.]/g, '') || 0
   o.eventDate = ldDateCell(o.eventDate); o.foundAt = ldDateCell(o.foundAt) || o.foundAt
   o.status = o.status.trim() || 'Review'
+  o.kind = String(o.kind || '').trim().toLowerCase() === 'followup' ? 'followup' : 'new'
+  o.sendOn = ldDateCell(o.sendOn); o.followupOf = String(o.followupOf || '').trim(); o.threadId = String(o.threadId || '').trim()
   o.contacts = oppJson(o.contacts, []).filter(c => c && typeof c === 'object')
   o.images = oppJson(o.images, []).map(x => typeof x === 'string' ? { url: x } : x).filter(x => x && /^https?:\/\//i.test(String(x.url || '')))
   o.sources = oppJson(o.sources, []).map(x => typeof x === 'string' ? { label: x, url: x } : x).filter(x => x && /^https?:\/\//i.test(String(x.url || '')))
@@ -11568,7 +11604,13 @@ function oppFromRow(head, r) {
 }
 function oppAll() { return _opp.list || [] }
 function oppDone(id) { return fbAll().some(f => f.oppId === id) || lsGet(K_OPP_PENDING, []).some(p => p.o.id === id) }
-function oppInReview(o) { return /^(review)?$/i.test(o.status) && !_opp.hidden.has(o.id) && !oppDone(o.id) }
+function oppOpenable(o) { return /^(review)?$/i.test(o.status) && !_opp.hidden.has(o.id) && !oppDone(o.id) }
+function oppIsFollow(o) { return o?.kind === 'followup' }
+function oppScheduled(o) { return !!o.sendOn && o.sendOn > today() }   // future sendOn: waits in Scheduled
+function oppInReview(o) { return oppOpenable(o) && !oppScheduled(o) }
+function oppSchedList() { return oppAll().filter(o => oppOpenable(o) && oppScheduled(o)).sort((a, b) => a.sendOn.localeCompare(b.sendOn) || oppSort(a, b)) }
+function oppShort(d) { return fmtDate(d).replace(/, \d{4}$/, '') }
+function oppOrig(o) { return oppIsFollow(o) && o.followupOf ? fbAll().find(f => f.id === o.followupOf) || null : null }
 function oppReviewList() { return oppAll().filter(oppInReview) }
 function oppFind(id) { return oppAll().find(o => o.id === id) }
 function oppCompany(o) { const c = o.contacts[0] || {}; return c.company || c.organization || c.org || o.title || '' }
@@ -11604,7 +11646,7 @@ function oppPull(force) {
     .finally(() => { _opp.busy = false; oppBadge(); if (document.getElementById('panel-opps')?.classList.contains('on')) renderOpps(); oppDashRefresh() })
 }
 function oppBadge() { const n = oppReviewList().length; for (const id of ['nav-opps-cnt', 'nav-opps-cnt-m']) { const b = document.getElementById(id); if (b) b.textContent = n || '' } }
-function oppDashRefresh() { const c = document.getElementById('opp-dash-card'); if (c) c.outerHTML = oppsCardHtml(true) }
+function oppDashRefresh() { const c = document.getElementById('opp-dash-card'); if (c) c.outerHTML = oppsCardHtml(true); const k = document.getElementById('osc-card'); if (k) k.outerHTML = outreachScoreHtml() }
 
 // ── Draft: engine HTML is sanitised before it is shown or sent (no scripts, handlers, images, embeds) ──
 const OPP_OK_TAGS = new Set(['P','DIV','BR','SPAN','B','STRONG','I','EM','U','UL','OL','LI','A','H1','H2','H3','H4','BLOCKQUOTE','HR','TABLE','TBODY','THEAD','TR','TD','TH','FONT','SMALL','SUB','SUP','PRE','CODE'])
@@ -11667,14 +11709,19 @@ function renderOpps() {
   oppPull(); oppBadge(); fbCheckSent()
   const body = document.getElementById('opp-body'); if (!body) return
   document.querySelectorAll('#opp-seg .ld-seg-btn').forEach(b => b.classList.toggle('on', b.dataset.v === _opp.view))
-  const list = oppReviewList().sort(oppSort)
+  const list = oppReviewList().sort(oppSort), sched = oppSchedList()
+  const sc = document.getElementById('opp-sched-cnt'); if (sc) sc.textContent = sched.length || ''
   const sub = document.getElementById('opp-sub')
-  if (sub) sub.innerHTML = list.length ? `<b>${list.length}</b> to review${list.filter(o => o.tier === 'A').length ? ` · <span style="color:var(--green)">${list.filter(o => o.tier === 'A').length} Tier A</span>` : ''}` : 'Found by the outreach engine. Approve to draft the email, reject to teach it.'
+  if (sub) sub.innerHTML = list.length || sched.length ? `<b>${list.length}</b> to review${list.filter(o => o.tier === 'A').length ? ` · <span style="color:var(--green)">${list.filter(o => o.tier === 'A').length} Tier A</span>` : ''}${sched.length ? ` · ${sched.length} scheduled` : ''}` : 'Found by the outreach engine. Approve to draft the email, reject to teach it.'
   document.getElementById('opp-seg')?.closest('.ld-bar')?.style.setProperty('display', _opp.open ? 'none' : '')
   if (_opp.view === 'feedback') { body.innerHTML = fbStatsHtml(); return }
-  if (_opp.open) { const o = oppFind(_opp.open); if (o && oppInReview(o)) { body.innerHTML = oppDetailHtml(o); oppAfterDetail(o); return } _opp.open = null }
+  if (_opp.open) { const o = oppFind(_opp.open); if (o && oppOpenable(o)) { body.innerHTML = oppDetailHtml(o); oppAfterDetail(o); return } _opp.open = null }
   if (_opp.list === null) { body.innerHTML = `<div class="ld-note">${gsGetToken() ? 'Loading opportunities…' : 'Sign in to Google to load opportunities.'}</div>`; return }
   const err = _opp.err ? `<div class="ld-note" style="color:var(--orange)">Couldn't refresh: ${esc(_opp.err)}. Showing the last list loaded.</div>` : ''
+  if (_opp.view === 'scheduled') {
+    body.innerHTML = err + (sched.length ? `<div class="ld-note">Waiting for their send date. They move back to Review on the day. You can still open and approve early.</div><div class="ld-grid-cards opp-grid">${sched.map(oppCardHtml).join('')}</div>`
+      : emptyState('calendar', 'Nothing scheduled. Opportunities the engine wants sent later (or that you schedule) wait here until their day.', null)); return
+  }
   if (!list.length) { body.innerHTML = err + emptyState('zap', _opp.missing ? 'No "Opportunities" tab in the sheet yet. It appears after the outreach engine runs for the first time.' : 'All caught up. New opportunities land here after each engine run (Mon, Wed, Fri).', { label: 'Check now', fn: 'oppPull(true)', cls: 'btn-s' }); return }
   body.innerHTML = err + `<div class="ld-grid-cards opp-grid">${list.map(oppCardHtml).join('')}</div>`
 }
@@ -11685,11 +11732,15 @@ function oppCardHtml(o) {
     ${img ? `<span class="opp-thumb"><img src="${esc(img.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>` : ''}
     <span class="opp-card-b">
       <span class="ld-top"><span class="ld-name">${oppTierBadge(o)}${esc(o.title || '(untitled)')}</span>${o.estValue ? `<span class="num ld-amt ld-est" title="Estimated value">~${fmt(o.estValue)}</span>` : ''}</span>
-      <span class="ld-chips">${o.category ? `<span class="bdg bdg-gr">${esc(o.category)}</span>` : ''}${o.eventType ? `<span class="ld-src">${esc(o.eventType)}</span>` : ''}</span>
+      <span class="ld-chips">${oppKindChips(o)}${o.category ? `<span class="bdg bdg-gr">${esc(o.category)}</span>` : ''}${o.eventType ? `<span class="ld-src">${esc(o.eventType)}</span>` : ''}</span>
       ${o.eventDate ? `<span class="ld-ev">${icon('calendar', 12)} ${fmtDate(o.eventDate)} · ${oppDays(o.eventDate)}</span>` : ''}
       ${o.whyFlagged ? `<span class="ld-why">${esc(o.whyFlagged)}</span>` : ''}
     </span>
   </button>`
+}
+function oppKindChips(o) {
+  return (oppIsFollow(o) ? '<span class="bdg bdg-v">Follow-up</span>' : '')
+    + (!o.sendOn ? '' : oppScheduled(o) ? `<span class="bdg bdg-b opp-sends">${icon('calendar', 11)} Sends ${oppShort(o.sendOn)}</span>` : o.sendOn === today() ? '<span class="bdg bdg-o">Due today</span>' : `<span class="bdg bdg-o">Due since ${oppShort(o.sendOn)}</span>`)
 }
 function oppOpen(id) { _opp.open = id; _opp.rejOpen = false; _opp.rejReason = ''; _opp.fb = { fit: 0, reasons: new Set(), note: '' }; renderOpps(); document.getElementById('panel-opps')?.scrollIntoView({ block: 'start' }); window.scrollTo(0, 0) }
 function oppBack() { _opp.open = null; renderOpps() }
@@ -11703,34 +11754,69 @@ function oppDetailHtml(o) {
   const contacts = o.contacts.map(c => `<div class="opp-ct"><div><b>${esc(c.name || 'Contact')}</b>${c.role ? `<span> · ${esc(c.role)}</span>` : ''}</div><div class="opp-ct-l">${c.email ? `<a href="mailto:${esc(c.email)}">${icon('mail', 12)} ${esc(c.email)}</a>` : ''}${c.phone ? `<a href="tel:${esc(String(c.phone).replace(/[^\d+]/g, ''))}">${icon('phone', 12)} ${esc(c.phone)}</a>` : ''}</div></div>`).join('')
   const srcs = o.sources.map(s => `<a class="ld-sig" href="${esc(s.url)}" target="_blank" rel="noopener">${icon('link', 12)} <span>${esc(s.label || s.url.replace(/^https?:\/\/(www\.)?/i, ''))}</span></a>`).join('')
   return `<div class="opp-det">
-    <button class="dv-link opp-back" onclick="oppBack()">← All opportunities</button>
+    <button class="dv-link opp-back" onclick="oppBack()">← ${oppScheduled(o) ? 'Scheduled' : 'All opportunities'}</button>
     <div class="opp-head"><h3>${oppTierBadge(o)}${esc(o.title || '(untitled)')}</h3>
-      <div class="ld-chips">${o.category ? `<span class="bdg bdg-gr">${esc(o.category)}</span>` : ''}${o.eventType ? `<span class="bdg bdg-v">${esc(o.eventType)}</span>` : ''}${o.estValue ? `<span class="num ld-amt">~${fmt(o.estValue)}</span>` : ''}${o.eventDate ? `<span class="ld-ev">${icon('calendar', 12)} ${fmtDate(o.eventDate)} · ${oppDays(o.eventDate)}</span>` : ''}${o.foundAt ? `<span class="ld-src">found ${/^\d{4}-\d\d-\d\d$/.test(o.foundAt) ? fmtDate(o.foundAt) : esc(o.foundAt)}</span>` : ''}</div></div>
+      <div class="ld-chips">${oppIsFollow(o) ? '<span class="bdg bdg-v">Follow-up</span>' : ''}${o.category ? `<span class="bdg bdg-gr">${esc(o.category)}</span>` : ''}${o.eventType ? `<span class="bdg bdg-v">${esc(o.eventType)}</span>` : ''}${o.estValue ? `<span class="num ld-amt">~${fmt(o.estValue)}</span>` : ''}${o.eventDate ? `<span class="ld-ev">${icon('calendar', 12)} ${fmtDate(o.eventDate)} · ${oppDays(o.eventDate)}</span>` : ''}${o.foundAt ? `<span class="ld-src">found ${/^\d{4}-\d\d-\d\d$/.test(o.foundAt) ? fmtDate(o.foundAt) : esc(o.foundAt)}</span>` : ''}</div></div>
+    ${oppSchedHtml(o)}
     ${gal}${map}
     <div class="opp-cols"><div>
       ${oppSec('Summary', oppTxt(o.summary))}
       ${oppSec('Event details', oppTxt(o.eventDetails))}
       ${oppSec('Why flagged', oppTxt(o.whyFlagged))}
+      ${oppSec('Best proof to mention', oppTxt(o.proof), 'opp-proof')}
       ${oppSec('Est. value', o.estValue ? `<span class="num">${fmt(o.estValue)}</span>${LD_TIERS[o.tier] ? ` <span class="ld-src">Tier ${o.tier}: ${LD_TIERS[o.tier].d}</span>` : ''}` : '')}
-      ${oppSec('Flight notes', oppTxt(o.flightNotes), 'opp-flight')}
+      ${oppSec('Flight notes', (String(o.laanc || '').trim() ? `<div class="opp-laanc"><b>Airspace (LAANC)</b><span>${oppTxt(o.laanc)}</span><a href="${OPP_FAA_MAP}" target="_blank" rel="noopener">Check on FAA map ↗</a></div>` : '') + oppTxt(o.flightNotes), 'opp-flight')}
     </div><div>
       ${oppSec('Contacts', contacts)}
       ${oppSec('History with me', oppTxt(o.history))}
       ${oppSec('Sources', srcs)}
       ${oppSec('Next step', oppTxt(o.nextStep))}
     </div></div>
-    <div class="opp-sec opp-draft"><div class="ld-sec">Draft email <span class="ld-hint">edit before approving · your Gmail signature is added</span><button class="dv-link" id="opp-d-reset" onclick="oppDraftReset()" style="${d.edited ? '' : 'display:none;'}float:right">Reset to engine draft</button></div>
+    ${oppOrigHtml(o)}
+    <div class="opp-sec opp-draft"><div class="ld-sec">${oppIsFollow(o) ? 'Follow-up draft <span class="ld-hint">goes out as a reply in the same Gmail thread · signature added</span>' : 'Draft email <span class="ld-hint">edit before approving · your Gmail signature is added</span>'}<button class="dv-link" id="opp-d-reset" onclick="oppDraftReset()" style="${d.edited ? '' : 'display:none;'}float:right">Reset to engine draft</button></div>
       <div class="opp-d-row"><label for="opp-d-to">To</label><input id="opp-d-to" type="text" value="${esc(d.to)}" placeholder="(empty, add later in Gmail)" oninput="oppDraftInput()"></div>
-      <div class="opp-d-row"><label for="opp-d-subj">Subject</label><input id="opp-d-subj" type="text" value="${esc(d.subject)}" oninput="oppDraftInput()"></div>
+      <div class="opp-d-row"><label for="opp-d-subj">Subject</label><input id="opp-d-subj" type="text" value="${esc(oppIsFollow(o) ? oppReSubject(d.subject, o) : d.subject)}" oninput="oppDraftInput()"${oppIsFollow(o) ? ' readonly title="A reply keeps the thread subject"' : ''}></div>
       <div class="opp-d-body" id="opp-d-body" contenteditable="true" spellcheck="true" oninput="oppDraftInput()">${d.html}</div>
     </div>
     ${fbFormHtml()}
     <div class="opp-acts" id="opp-acts">
       ${_opp.rejOpen ? `<div class="opp-rej"><span class="dv-lbl">Reject reason (optional)</span><div class="opp-chips">${REJ_REASONS.map(r => `<button class="fbtn${_opp.rejReason === r ? ' active' : ''}" onclick="oppRejReason(this.dataset.r)" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>
         <div class="opp-btns"><button class="btn btn-s" onclick="_opp.rejOpen=false;oppRenderActs()">Cancel</button><button class="btn opp-rej-btn" onclick="oppReject()">Confirm reject</button></div></div>`
+      : oppIsFollow(o) ? `<div class="opp-btns"><button class="btn btn-s opp-rej-btn" onclick="oppReject()">${icon('x', 14)} Skip follow-up</button><button class="btn btn-g" id="opp-approve" onclick="oppApprove()">${icon('check-circle', 14)} Approve · create reply draft</button></div>`
       : `<div class="opp-btns"><button class="btn btn-s opp-rej-btn" onclick="oppRejectStart()">${icon('x', 14)} Reject</button><button class="btn btn-g" id="opp-approve" onclick="oppApprove()">${icon('check-circle', 14)} Approve · create Gmail draft</button></div>`}
     </div>
   </div>`
+}
+const OPP_FAA_MAP = 'https://faa.maps.arcgis.com/apps/webappviewer/index.html?id=9c2e4406710048e19806ebf6a06754ad'
+// Send-later bar: scheduled (future), due, or a quiet "send later" picker
+function oppSchedHtml(o) {
+  const pick = (lbl, v) => `<label class="opp-sched-pick">${lbl}<input type="date" value="${esc(v || '')}" min="${ldAddDays(today(), 1)}" onchange="oppSetSendOn(this.value)"></label>`
+  if (oppScheduled(o)) return `<div class="opp-sched on"><span class="opp-sched-chip">${icon('calendar', 13)} Send on ${fmtDate(o.sendOn)}</span><span class="opp-sched-sp"></span>${pick('Change date', o.sendOn)}<button class="btn btn-s btn-sm" onclick="oppSendNow()">Send now</button></div>`
+  if (o.sendOn) return `<div class="opp-sched due"><span class="opp-sched-chip">${icon('calendar', 13)} ${o.sendOn === today() ? 'Due today' : 'Due since ' + fmtDate(o.sendOn)}</span><span class="opp-sched-sp"></span>${pick('Push back', '')}</div>`
+  return `<div class="opp-sched"><span class="opp-sched-sp"></span>${pick('Send later', '')}</div>`
+}
+function oppPatchLocal(id, patch) { _opp.list = oppAll().map(o => o.id === id ? { ...o, ...patch } : o); lsSet(K_OPPS, _opp.list) }
+async function oppSetSendOn(v) {
+  const o = oppFind(_opp.open); if (!o) return
+  v = ldDateCell(v); const prev = o.sendOn
+  oppPatchLocal(o.id, { sendOn: v }); renderOpps(); oppBadge(); oppDashRefresh()
+  toast(v && v > today() ? `Scheduled · moves to Review on ${fmtDate(v)}` : 'Back in Review')
+  try { if (!(await shUpdateById(OPP_TAB, OPP_COLS, o.rid, { sendOn: v }))) throw new Error('row not found') }
+  catch (e) { console.warn('sendOn', e); oppPatchLocal(o.id, { sendOn: prev }); renderOpps(); oppBadge(); toast("Couldn't save the date to Sheets: " + (e.message || e), 5000) }
+}
+function oppSendNow() { oppSetSendOn('') }
+// Follow-ups: the original email, collapsed, from the Feedback row it follows up on
+function oppOrigHtml(o) {
+  if (!oppIsFollow(o)) return ''
+  const f = oppOrig(o)
+  if (!f) return `<div class="opp-sec opp-orig"><div class="ld-note">Original email not found in Feedback${o.followupOf ? ` (id ${esc(o.followupOf)})` : ''}. The reply still goes into the saved thread.</div></div>`
+  const raw = f.draftFinal || f.draftOriginal || '', html = /<[a-z][\s\S]*>/i.test(raw) ? oppSanitize(raw) : oppPlainHtml(raw)
+  const when = f.sentAt || f.createdAt
+  return `<details class="opp-sec opp-orig"><summary><span class="ld-sec">Original email</span><span class="opp-orig-s">${esc(f.draftSubject || f.title || '')}</span><span class="dv-tiny">${f.draftFinal ? 'sent' : 'drafted'} ${when ? fmtDate(String(when).slice(0, 10)) : ''}</span></summary><div class="opp-orig-b">${html || '<i>(empty)</i>'}</div></details>`
+}
+function oppReSubject(subj, o) {
+  const f = oppOrig(o), base = String(f?.draftSubject || subj || '').replace(/^\s*((re|fwd?|fw)\s*:\s*)+/i, '').trim()
+  return base ? 'Re: ' + base : String(subj || '')
 }
 function oppAfterDetail() { oppGalCheck() }
 function oppGalCheck() { const g = document.getElementById('opp-gal'); if (g && !g.querySelector('img')) g.remove() }
@@ -11761,9 +11847,9 @@ async function gmSignature(force) {
     const sig = p?.signature || ''; lsSet(K_GM_SIG, { sig, at: Date.now() }); return sig
   } catch (e) { console.warn('gmSignature', e); return c?.sig || '' }
 }
-function oppMimeHtml({ to, subject, html }) {
+function oppMimeHtml({ to, subject, html, headers }) {
   const b = 'kore_alt_' + Date.now(), enc = s => invB64Utf8(s).replace(/.{76}/g, '$&\r\n')
-  const mime = [...(to ? [`To: ${to.replace(/[\r\n]+/g, ' ')}`] : []), `Subject: =?UTF-8?B?${invB64Utf8(String(subject || '').replace(/[\r\n]+/g, ' '))}?=`, 'MIME-Version: 1.0', `Content-Type: multipart/alternative; boundary="${b}"`, '',
+  const mime = [...(to ? [`To: ${to.replace(/[\r\n]+/g, ' ')}`] : []), ...Object.entries(headers || {}).filter(([, v]) => v).map(([k, v]) => `${k}: ${String(v).replace(/[\r\n]+/g, ' ')}`), `Subject: =?UTF-8?B?${invB64Utf8(String(subject || '').replace(/[\r\n]+/g, ' '))}?=`, 'MIME-Version: 1.0', `Content-Type: multipart/alternative; boundary="${b}"`, '',
     `--${b}`, 'Content-Type: text/plain; charset="UTF-8"', 'Content-Transfer-Encoding: base64', '', enc(oppHtmlText(html)), '',
     `--${b}`, 'Content-Type: text/html; charset="UTF-8"', 'Content-Transfer-Encoding: base64', '', enc(`<div dir="ltr">${html}</div>`), '', `--${b}--`, ''].join('\r\n')
   return invB64Utf8(mime).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -11790,6 +11876,7 @@ async function oppApprove() {
   if (!fbFitOk()) return
   if (!gsGetToken()) { toast('Sign in to Google first'); return }
   if (!mailHasScope()) { oppConnectGmail(() => oppApprove()); return }
+  if (oppIsFollow(o)) return oppApproveFollow(o)
   const d = oppDraftNow(o)
   if (!d.subject && !oppHtmlText(d.html)) { toast('The draft is empty'); return }
   const fbx = fbSnapshot(), btn = document.getElementById('opp-approve')
@@ -11819,6 +11906,50 @@ async function oppApprove() {
   }
 }
 
+// Follow-up: reply draft in the original thread (threadId + In-Reply-To/References), Feedback 'followup-approved'
+async function oppApproveFollow(o) {
+  const d = oppDraftNow(o), orig = oppOrig(o)
+  if (!oppHtmlText(d.html)) { toast('The draft is empty'); return }
+  const fbx = fbSnapshot(), btn = document.getElementById('opp-approve')
+  _opp.acting = true; if (btn) { btn.disabled = true; btn.textContent = 'Creating reply draft…' }
+  let threadId = o.threadId || orig?.gmailThreadId || '', subject = oppReSubject(d.subject, o), to = d.to, headers = {}, draft, lost = false
+  try {
+    if (threadId) {
+      try {
+        const t = await gm(`/threads/${encodeURIComponent(threadId)}?format=metadata&metadataHeaders=Message-ID&metadataHeaders=References&metadataHeaders=Subject&metadataHeaders=From&metadataHeaders=To`)
+        const ms = (t.messages || []).filter(m => !(m.labelIds || []).includes('DRAFT')).sort((a, b) => +a.internalDate - +b.internalDate)
+        const last = ms[ms.length - 1], first = ms[0]
+        if (last) {
+          const mid = mailHdr(last, 'Message-ID')
+          if (mid) headers = { 'In-Reply-To': mid, References: [mailHdr(last, 'References'), mid].filter(Boolean).join(' ') }
+          const base = String(mailHdr(first, 'Subject') || '').replace(/^\s*((re|fwd?|fw)\s*:\s*)+/i, '').trim(); if (base) subject = 'Re: ' + base
+          if (!to) { const me = await mailMe(), fr = mailHdr(last, 'From'); to = fr && mailAddr(fr) !== me ? fr : mailHdr(last, 'To') }
+        }
+      } catch (e) { console.warn('follow-up thread', e); threadId = ''; lost = true }
+    }
+    const sig = await gmSignature()
+    const html = d.html + (sig ? `<br><div class="gmail_signature">${sig}</div>` : '')
+    const message = { raw: oppMimeHtml({ to, subject, html, headers }) }; if (threadId) message.threadId = threadId
+    draft = await gm('/drafts', { method: 'POST', body: JSON.stringify({ message }) })
+  } catch (e) {
+    _opp.acting = false; if (btn) { btn.disabled = false; btn.innerHTML = `${icon('check-circle', 14)} Approve · create reply draft` }
+    toast(e.message === 'GMAIL_API_OFF' ? 'The Gmail API is off for this Google project. Open the Inbox tab to turn it on.' : 'Gmail draft failed: ' + (e.message || e), 6000); return
+  }
+  const f = fbNew(o, 'followup-approved', fbx, { leadId: orig?.leadId || '', followupOf: o.followupOf, gmailDraftId: draft.id || '', gmailThreadId: draft.message?.threadId || threadId, draftSubject: subject })
+  _opp.hidden.add(o.id); _opp.open = null; _opp.acting = false
+  const ed = lsGet(K_OPP_EDITS, {}); delete ed[o.id]; lsSet(K_OPP_EDITS, ed)
+  renderOpps(); oppBadge(); oppDashRefresh()
+  const who = await mailMe()
+  const url = `https://mail.google.com/mail/${who ? '?authuser=' + encodeURIComponent(who) : 'u/0/'}#drafts?compose=${draft.message?.id || ''}`
+  actionToast(lost ? 'Reply draft created (original thread not found, so it is a new email)' : 'Reply draft created in the same thread', 'Open draft in Gmail', () => { window.open(url, '_blank', 'noopener') }, 12000)
+  try { await fbPush(f) } catch (e) { console.warn('feedback append', e) }
+  try { await oppRemoveRow(o) } catch (e) {
+    console.warn('opp remove', e)
+    try { await shUpdateById(OPP_TAB, OPP_COLS, o.rid, { status: 'Approved' }) } catch {}
+    toast("Couldn't remove it from the Opportunities sheet. It stays hidden here.", 5000)
+  }
+}
+
 // ── Reject: Rejected tab + Feedback row + row removed, after a 6s Undo window ──
 const _oppRejT = new Map()
 function oppReject() {
@@ -11830,7 +11961,7 @@ function oppReject() {
   _opp.hidden.add(o.id); _opp.open = null; _opp.rejOpen = false; _opp.rejReason = ''
   renderOpps(); oppBadge(); oppDashRefresh()
   _oppRejT.set(o.id, setTimeout(() => oppCommitReject(o.id), 6000))
-  mailUndoToast(`Rejected: ${o.title || 'opportunity'}`, () => {
+  mailUndoToast(`${oppIsFollow(o) ? 'Follow-up skipped' : 'Rejected'}: ${o.title || 'opportunity'}`, () => {
     clearTimeout(_oppRejT.get(o.id)); _oppRejT.delete(o.id)
     lsSet(K_OPP_PENDING, lsGet(K_OPP_PENDING, []).filter(x => x.o.id !== o.id))
     _opp.hidden.delete(o.id); _opp.open = o.id; _opp.fb = { ...p.fb, reasons: new Set(p.fb.reasons) }
@@ -11844,8 +11975,10 @@ async function oppCommitReject(id) {
   const o = p.o
   try {
     if (!gsGetToken()) throw new Error('Not signed in')
+    const fu = oppIsFollow(o)   // follow-ups: no Rejected-tab entry, Feedback decision 'followup-skipped'
+    if (fu) p.done.rej = true
     if (!p.done.rej) { await shAppend(REJ_TAB, REJ_COLS, { id: o.rid || o.id, title: o.title, company: oppCompany(o), address: o.address, url: o.sources?.[0]?.url || '', rejectedAt: today(), reason: p.reason || '' }); p.done.rej = true; save() }
-    if (!p.done.fb) { const f = fbNew(o, 'rejected', { ...p.fb, reasons: new Set(p.fb.reasons) }, { createdAt: new Date(p.at).toISOString() }); p.done.fb = true; save(); try { await fbPush(f) } catch (e) { console.warn('feedback append', e) } }
+    if (!p.done.fb) { const f = fbNew(o, fu ? 'followup-skipped' : 'rejected', { ...p.fb, reasons: new Set(p.fb.reasons) }, { createdAt: new Date(p.at).toISOString(), ...(fu ? { followupOf: o.followupOf, leadId: oppOrig(o)?.leadId || '' } : {}) }); p.done.fb = true; save(); try { await fbPush(f) } catch (e) { console.warn('feedback append', e) } }
     await oppRemoveRow(o)
     lsSet(K_OPP_PENDING, lsGet(K_OPP_PENDING, []).filter(x => x.o.id !== id))
   } catch (e) {
@@ -11875,7 +12008,7 @@ function oppsCardHtml(noPull) {
 // from the linked Lead (They replied / Had a call / Quoted + amount / Won + job amount / Lost).
 // The engine reads this tab to learn. Row-level writes only (append, or update the row by id).
 // gmailDraftId / gmailThreadId (cols 19-20) and draftSubject (21) are app additions used for the sent check.
-const FB_COLS = ['id','oppId','leadId','title','category','tier','estValue','decision','fitScore','reasons','note','draftOriginal','draftFinal','outcome','quoteAmount','wonAmount','createdAt','updatedAt','gmailDraftId','gmailThreadId','draftSubject']
+const FB_COLS = ['id','oppId','leadId','title','category','tier','estValue','decision','fitScore','reasons','note','draftOriginal','draftFinal','outcome','quoteAmount','wonAmount','createdAt','updatedAt','gmailDraftId','gmailThreadId','draftSubject','followupOf','sentAt','repliedAt','replySnippet']
 const FB_REASONS = [
   { g: 'Type', xs: [['type_love', 'Love this type'], ['type_not_mine', 'Not my type']] },
   { g: 'Size', xs: [['size_worth', 'Worth it'], ['size_too_small', 'Too small']] },
@@ -11912,7 +12045,7 @@ function fbNew(o, decision, fbx, extra = {}) {
   const now = new Date().toISOString()
   const d = oppDraft(o)
   const f = { id: uid(), oppId: o.id, leadId: '', title: o.title || '', category: o.category || '', tier: o.tier || '', estValue: o.estValue || 0, decision, fitScore: fbx.fit, reasons: [...fbx.reasons], note: fbx.note || '',
-    draftOriginal: o.draftHtml || '', draftFinal: '', outcome: '', quoteAmount: 0, wonAmount: 0, createdAt: now, updatedAt: now, gmailDraftId: '', gmailThreadId: '', draftSubject: d.subject || o.draftSubject || '', ...extra, _un: true }
+    draftOriginal: o.draftHtml || '', draftFinal: '', outcome: '', quoteAmount: 0, wonAmount: 0, createdAt: now, updatedAt: now, gmailDraftId: '', gmailThreadId: '', draftSubject: d.subject || o.draftSubject || '', followupOf: '', sentAt: '', repliedAt: '', replySnippet: '', ...extra, _un: true }
   fbSave([...fbAll(), f]); return f
 }
 async function fbPush(f) {
@@ -11942,15 +12075,15 @@ function fbPatch(id, patch) {
 
 // Feedback form in the Opportunity detail view
 function fbFitOk() {
-  if (_opp.fb?.fit) return true
+  if (_opp.fb?.fit || oppIsFollow(oppFind(_opp.open))) return true
   toast('Give it a fit score first (1 to 5 stars)')
   const s = document.getElementById('fb-stars'); if (s) { s.scrollIntoView({ block: 'center', behavior: 'smooth' }); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake') }
   return false
 }
 function fbFormHtml() {
   const f = _opp.fb || (_opp.fb = { fit: 0, reasons: new Set(), note: '' })
-  return `<div class="opp-sec fb-form"><div class="ld-sec">Your feedback <span class="ld-hint">teaches the engine · fit score required</span></div>
-    <div class="fb-fit"><span class="dv-lbl">Fit</span><div class="fb-stars" id="fb-stars" role="radiogroup" aria-label="Fit score">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="fb-star${n <= f.fit ? ' on' : ''}" role="radio" aria-checked="${n === f.fit}" aria-label="${n} star${n > 1 ? 's' : ''}" onclick="fbSetFit(${n})">★</button>`).join('')}</div><span class="fb-fit-l" id="fb-fit-l">${['Tap to score', 'Poor fit', 'Weak', 'OK', 'Good', 'Perfect fit'][f.fit]}</span></div>
+  return `<div class="opp-sec fb-form"><div class="ld-sec">Your feedback <span class="ld-hint">teaches the engine · ${oppIsFollow(oppFind(_opp.open)) ? 'all optional' : 'fit score required'}</span></div>
+    <div class="fb-fit"><span class="dv-lbl">${oppIsFollow(oppFind(_opp.open)) ? 'Fit (optional)' : 'Fit'}</span><div class="fb-stars" id="fb-stars" role="radiogroup" aria-label="Fit score">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="fb-star${n <= f.fit ? ' on' : ''}" role="radio" aria-checked="${n === f.fit}" aria-label="${n} star${n > 1 ? 's' : ''}" onclick="fbSetFit(${n})">★</button>`).join('')}</div><span class="fb-fit-l" id="fb-fit-l">${['Tap to score', 'Poor fit', 'Weak', 'OK', 'Good', 'Perfect fit'][f.fit]}</span></div>
     <div class="fb-groups">${FB_REASONS.map(g => `<div class="fb-grp"><span class="fb-g">${g.g}</span>${g.xs.map(([id, lbl]) => `<button type="button" class="fbtn fb-chip${f.reasons.has(id) ? ' active' : ''}" data-fb="${id}" onclick="fbToggle('${id}')">${lbl}</button>`).join('')}</div>`).join('')}</div>
     <input type="text" id="fb-note" class="fb-note" maxlength="300" placeholder="One-line note (optional)" value="${esc(f.note || '')}" oninput="_opp.fb.note=this.value">
   </div>`
@@ -11974,23 +12107,28 @@ async function fbCheckSent(force) {
   if (!mailHasScope() || !gsGetToken() || (!force && Date.now() - _opp.sentAt < 300000)) return
   _opp.sentAt = Date.now()
   const me = await mailMe()
-  const todo = fbAll().filter(f => f.decision === 'approved' && f.gmailThreadId && (!f.draftFinal || FB_RANK[f.outcome || ''] < FB_RANK.replied))
+  const todo = fbAll().filter(f => (f.decision === 'approved' || f.decision === 'followup-approved') && f.gmailThreadId && (!f.draftFinal || !f.sentAt || (FB_RANK[f.outcome || ''] < FB_RANK.replied && !f.repliedAt)))
   for (const f of todo.slice(-20)) {
     let t; try { t = await gm(`/threads/${encodeURIComponent(f.gmailThreadId)}?format=full`) } catch { continue }
     const ms = (t.messages || []).slice().sort((a, b) => +a.internalDate - +b.internalDate)
-    const sent = ms.find(m => (m.labelIds || []).includes('SENT') && !(m.labelIds || []).includes('DRAFT')); if (!sent) continue
+    // only messages sent after this draft was made (a follow-up shares the thread with the first email)
+    const after = (Date.parse(f.createdAt) || 0) - 5 * 60000, fu = f.decision === 'followup-approved'
+    const sent = ms.find(m => (m.labelIds || []).includes('SENT') && !(m.labelIds || []).includes('DRAFT') && +m.internalDate >= after); if (!sent) continue
     const patch = {}
+    if (!f.sentAt) patch.sentAt = new Date(+sent.internalDate).toISOString()
     if (!f.draftFinal) {
       const p = mailParts(sent.payload); patch.draftFinal = (p.html || p.text || sent.snippet || '').slice(0, 45000)
       const l = leadFind(f.leadId), d = toStr(new Date(+sent.internalDate))
-      if (l && !(l.touches || []).some(x => x.n === 'Outreach email sent')) {
-        l.touches = [...(l.touches || []), { d, t: 'email', n: 'Outreach email sent' }].slice(-40)
+      const tn = fu ? 'Follow-up sent' : 'Outreach email sent'
+      if (l && !(l.touches || []).some(x => x.n === tn && (!fu || x.d === d))) {
+        l.touches = [...(l.touches || []), { d, t: 'email', n: tn }].slice(-40)
         l.lastContact = d; if (l.status === 'Target' || l.status === 'New') l.status = 'Contacted'
         if (!l.nextFollowUp || l.nextFollowUp < ldAddDays(d, 3)) l.nextFollowUp = ldAddDays(d, 3)
         leadPut(l)
       }
     }
-    const reply = ms.some(m => +m.internalDate > +sent.internalDate && !(m.labelIds || []).includes('SENT') && !(m.labelIds || []).includes('DRAFT') && mailAddr(mailHdr(m, 'From')) !== me)
+    const reply = ms.find(m => +m.internalDate > +sent.internalDate && !(m.labelIds || []).includes('SENT') && !(m.labelIds || []).includes('DRAFT') && mailAddr(mailHdr(m, 'From')) !== me)
+    if (reply && !f.repliedAt) { patch.repliedAt = new Date(+reply.internalDate).toISOString(); if (!f.replySnippet) patch.replySnippet = String(reply.snippet || '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').slice(0, 300) }
     if (reply && FB_RANK[f.outcome || ''] < FB_RANK.replied) patch.outcome = 'replied'
     else if (!reply && !f.outcome && Date.now() - +sent.internalDate > 7 * 864e5) patch.outcome = 'no_reply'
     if (Object.keys(patch).length) fbPatch(f.id, patch)
@@ -12023,10 +12161,59 @@ function fbLeadChanged(l) {
 // Won amount can only be known once the job form is saved, so re-check won leads when stats render
 function fbRefreshWon() { for (const f of fbAll()) if (f.leadId && (f.outcome === 'won' || f.outcome === 'quoted')) { const l = leadFind(f.leadId); if (l) fbLeadChanged(l) } }
 
+// Status of an approved email: Replied > No reply (after a follow-up) > Follow-up sent > No reply > Sent > Draft created
+const FB_REPLIED = new Set(['replied', 'call', 'quoted', 'won'])
+function fbFollowups(f) { return fbAll().filter(x => x.followupOf === f.id && x.decision === 'followup-approved') }
+function fbIsReplied(f) { return !!(f.repliedAt || f.replySnippet || FB_REPLIED.has(f.outcome)) }
+function fbStatus(f) {
+  const fus = fbFollowups(f)
+  if (fbIsReplied(f) || fus.some(fbIsReplied)) return ['Replied', 'bdg-g']
+  if (fus.some(x => x.outcome === 'no_reply')) return ['No reply', 'bdg-r']
+  if (fus.some(x => x.sentAt || x.draftFinal)) return ['Follow-up sent', 'bdg-v']
+  if (f.outcome === 'no_reply' || f.outcome === 'lost') return ['No reply', 'bdg-r']
+  if (f.sentAt || f.draftFinal) return ['Sent', 'bdg-b']
+  return ['Draft created', 'bdg-gr']
+}
+function fbReplySnippet(f) { return f.replySnippet || fbFollowups(f).map(x => x.replySnippet).find(Boolean) || '' }
+function fbRepliedAt(f) { const d = x => x.repliedAt || (fbIsReplied(x) ? x.updatedAt || x.createdAt : ''); return d(f) || fbFollowups(f).map(d).find(Boolean) || '' }
+
+// ── Dashboard: Outreach scorecard (Feedback + Leads with source Outreach) ──
+const K_OSC = 'dt_osc_range'
+function oscSet(r, e) { e && e.stopPropagation(); lsSet(K_OSC, r); const c = document.getElementById('osc-card'); if (c) c.outerHTML = outreachScoreHtml() }
+function outreachScoreHtml() {
+  const r = lsGet(K_OSC, 'month') === 'all' ? 'all' : 'month', mon = today().slice(0, 7)
+  const inR = d => r === 'all' || String(d || '').slice(0, 7) === mon
+  const all = fbAll(), base = all.filter(f => f.decision === 'approved' || f.decision === 'rejected'), ap = base.filter(f => f.decision === 'approved')
+  const sentAt = f => f.sentAt || (f.draftFinal ? f.updatedAt || f.createdAt : '')
+  const reviewed = base.filter(f => inR(f.createdAt)).length, approved = ap.filter(f => inR(f.createdAt)).length
+  const sent = ap.filter(f => sentAt(f) && inR(sentAt(f))).length
+  const replies = ap.filter(f => { const d = fbRepliedAt(f); return d && inR(d) }).length
+  const fus = all.filter(f => f.decision === 'followup-approved' && inR(f.createdAt)).length
+  const leads = leadsAll().filter(l => l.source === 'Outreach')
+  const q = leads.filter(l => +l.quote > 0 && ['Quoted', 'Won', 'Lost'].includes(l.status) && inR(l.quotedAt || l.closedAt || l.lastContact || l.createdAt))
+  const w = leads.filter(l => l.status === 'Won' && inR(l.closedAt || l.lastContact || l.createdAt))
+  const qSum = q.reduce((s, l) => s + (+l.quote || 0), 0), wSum = w.reduce((s, l) => s + fbWonAmount(l), 0)
+  const big = load(K.jobs).filter(j => !['Lead', 'Quoted'].includes(j.stage) && +j.amount >= 5000).length   // all time, the long-term goal
+  const deals = [...q.map(l => ({ v: +l.quote || 0, k: 'quote', n: l.company || l.name })), ...w.map(l => ({ v: fbWonAmount(l), k: 'won', n: l.company || l.name }))].sort((a, b) => b.v - a.v)
+  const top = deals[0]
+  const rate = sent ? Math.round(replies / sent * 100) + '%' : '·'
+  const st = (l, v, t, cls) => `<div class="osc-st${cls ? ' ' + cls : ''}"><span class="dv-lbl">${l}</span><span class="num dv-mid">${v}</span>${t ? `<span class="dv-tiny">${t}</span>` : ''}</div>`
+  return `<section class="card osc-card" id="osc-card">
+    <div class="dv-card-h"><h3>Outreach scorecard</h3><div class="dv-seg"><button class="fbtn${r === 'month' ? ' on' : ''}" onclick="oscSet('month',event)">This month</button><button class="fbtn${r === 'all' ? ' on' : ''}" onclick="oscSet('all',event)">All time</button></div></div>
+    <button class="osc-body" onclick="navTo('opps');oppView('feedback')" aria-label="Open Opportunities feedback">
+      <span class="osc-grid">
+        ${st('Reviewed', reviewed)}${st('Approved', approved)}${st('Sent', sent)}${st('Replies', replies, sent ? `${rate} reply rate` : 'no sends yet')}
+        ${st('Follow-ups', fus)}${st('Quotes', q.length, q.length ? fmt(qSum) : '')}${st('Won', w.length, w.length ? fmt(wSum) : '', w.length ? 'osc-won' : '')}${st('Biggest deal', top && top.v ? fmt(top.v) : '·', top && top.v ? `${top.k === 'won' ? 'won' : 'quote'} · ${esc(top.n || '')}` : 'no quotes yet', top && top.k === 'won' ? 'osc-won' : '')}
+      </span>
+      <span class="osc-foot"><span class="dv-tiny">$5k+ jobs so far: <b class="num">${big}</b></span><span class="osc-go">Open feedback →</span></span>
+    </button>
+  </section>`
+}
+
 function fbStatsHtml() {
   fbRefreshWon(); fbCheckSent()
-  const xs = fbAll()
-  if (!xs.length) return emptyState('star', 'Feedback shows up here after you approve or reject your first opportunity.', null)
+  const all = fbAll(), xs = all.filter(f => !/^followup/.test(f.decision || ''))
+  if (!all.length) return emptyState('star', 'Feedback shows up here after you approve or reject your first opportunity.', null)
   const ap = xs.filter(f => f.decision === 'approved')
   const avg = ys => { const s = ys.filter(f => f.fitScore); return s.length ? (s.reduce((a, f) => a + f.fitScore, 0) / s.length).toFixed(1) : '·' }
   const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '·'
@@ -12036,21 +12223,24 @@ function fbStatsHtml() {
     .sort((a, b) => b.n - a.n)
   const rc = {}; for (const f of xs) for (const r of f.reasons || []) rc[r] = (rc[r] || 0) + 1
   const topR = Object.entries(rc).sort((a, b) => b[1] - a[1]).slice(0, 10)
-  const notes = xs.filter(f => String(f.note || '').trim()).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 20)
-  const sent = ap.filter(f => f.draftFinal).length, replied = ap.filter(f => FB_RANK[f.outcome || ''] >= FB_RANK.replied && f.outcome !== 'lost').length
+  const notes = all.filter(f => String(f.note || '').trim()).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 20)
+  const sent = ap.filter(f => f.draftFinal || f.sentAt).length, replied = ap.filter(f => fbStatus(f)[0] === 'Replied').length
+  const fuN = all.filter(f => f.decision === 'followup-approved').length
+  const recent = ap.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 30)
   const stars = n => `<span class="fb-mini">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`
   return `<div class="ld-stats">
     <div class="card ld-stat"><span class="dv-lbl">Reviewed</span><span class="num dv-num">${xs.length}</span><span class="dv-tiny">${ap.length} approved · ${xs.length - ap.length} rejected</span></div>
     <div class="card ld-stat"><span class="dv-lbl">Approve rate</span><span class="num dv-num">${pct(ap.length, xs.length)}</span><span class="dv-tiny">avg fit ${avg(xs)} / 5</span></div>
-    <div class="card ld-stat"><span class="dv-lbl">Sent</span><span class="num dv-num">${sent}</span><span class="dv-tiny">${ap.length - sent} draft${ap.length - sent !== 1 ? 's' : ''} not sent yet</span></div>
+    <div class="card ld-stat"><span class="dv-lbl">Sent</span><span class="num dv-num">${sent}</span><span class="dv-tiny">${ap.length - sent} draft${ap.length - sent !== 1 ? 's' : ''} not sent yet${fuN ? ` · ${fuN} follow-up${fuN !== 1 ? 's' : ''}` : ''}</span></div>
     <div class="card ld-stat"><span class="dv-lbl">Replies</span><span class="num dv-num">${replied}</span><span class="dv-tiny">${pct(replied, sent)} of sent · ${ap.filter(f => f.outcome === 'won').length} won</span></div>
   </div>
   <div class="card ld-src-card"><table class="ld-src-tbl fb-tbl"><thead><tr><th>Category</th><th>Reviewed</th><th>Approve rate</th><th>Avg fit</th><th>Replied</th><th>Won</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td><b>${esc(r.c)}</b><div class="ld-srcbar"><i style="width:${r.n ? Math.round(r.ap / r.n * 100) : 0}%"></i></div></td><td class="num">${r.n}</td><td class="num">${pct(r.ap, r.n)}</td><td class="num">${r.avg}</td><td class="num">${r.replied}</td><td class="num">${r.won}</td></tr>`).join('')}
   </tbody></table></div>
+  ${recent.length ? `<div class="card fb-card"><div class="dv-card-h"><h3>Outreach status</h3><span class="dv-tiny">latest ${recent.length} approved</span></div><div class="fb-notes">${recent.map(f => { const [st, cls] = fbStatus(f), snip = fbReplySnippet(f); return `<div class="fb-nt"><div class="fb-nt-h"><span class="bdg ${cls}">${st}</span><b>${esc(f.title)}</b>${f.category ? `<span class="ld-src">${esc(f.category)}</span>` : ''}<span class="fb-nt-d">${f.createdAt ? fmtDate(String(f.createdAt).slice(0, 10)) : ''}</span></div>${snip ? `<div class="fb-reply">“${esc(snip)}”</div>` : ''}</div>` }).join('')}</div></div>` : ''}
   ${topR.length ? `<div class="card fb-card"><div class="dv-card-h"><h3>Most used reasons</h3></div><div class="opp-chips">${topR.map(([k, n]) => `<span class="fbtn fb-static">${esc(FB_LABEL[k] || k)} <span class="ld-cnt">${n}</span></span>`).join('')}</div></div>` : ''}
   <div class="card fb-card"><div class="dv-card-h"><h3>Last notes</h3><span class="dv-tiny">${notes.length ? `latest ${notes.length}` : ''}</span></div>
-    ${notes.length ? `<div class="fb-notes">${notes.map(f => `<div class="fb-nt"><div class="fb-nt-h"><span class="bdg ${f.decision === 'approved' ? 'bdg-g' : 'bdg-r'}">${f.decision === 'approved' ? 'Approved' : 'Rejected'}</span>${stars(f.fitScore || 0)}<b>${esc(f.title)}</b>${f.category ? `<span class="ld-src">${esc(f.category)}</span>` : ''}${f.outcome ? `<span class="ld-src">· ${esc(FB_OUTCOME[f.outcome] || f.outcome)}</span>` : ''}<span class="fb-nt-d">${f.createdAt ? fmtDate(String(f.createdAt).slice(0, 10)) : ''}</span></div><div class="fb-nt-t">${esc(f.note)}</div></div>`).join('')}</div>` : '<div class="ld-note">No notes yet.</div>'}
+    ${notes.length ? `<div class="fb-notes">${notes.map(f => `<div class="fb-nt"><div class="fb-nt-h"><span class="bdg ${({ approved: 'bdg-g', 'followup-approved': 'bdg-v', 'followup-skipped': 'bdg-gr' })[f.decision] || 'bdg-r'}">${({ approved: 'Approved', 'followup-approved': 'Follow-up', 'followup-skipped': 'Follow-up skipped' })[f.decision] || 'Rejected'}</span>${stars(f.fitScore || 0)}<b>${esc(f.title)}</b>${f.category ? `<span class="ld-src">${esc(f.category)}</span>` : ''}${f.outcome ? `<span class="ld-src">· ${esc(FB_OUTCOME[f.outcome] || f.outcome)}</span>` : ''}<span class="fb-nt-d">${f.createdAt ? fmtDate(String(f.createdAt).slice(0, 10)) : ''}</span></div><div class="fb-nt-t">${esc(f.note)}</div></div>`).join('')}</div>` : '<div class="ld-note">No notes yet.</div>'}
   </div>`
 }
 </script>
