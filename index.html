@@ -1637,6 +1637,27 @@ html[data-theme] tr:hover td select.isel:not([class*="isel-status"]),html[data-t
   html[data-theme] .pv-fbar .lbl{display:inline-block!important;flex-basis:100%;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin:6px 0 0!important}
   html[data-theme] .pv-fbar .lbl:first-child{margin-top:0!important}
 }
+
+/* ══ DESCRIPTIONS + ROW EDIT PANEL (Dec 2026) ══ */
+html[data-theme] .pv-desc{font-size:12.5px;line-height:1.45;color:var(--text-2);margin-top:3px;max-width:460px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;cursor:pointer;overflow-wrap:anywhere}
+html[data-theme] .pv-desc.open{-webkit-line-clamp:unset;display:block;color:var(--text)}
+html[data-theme] .subx-desc.pv-desc{max-width:260px;padding-left:16px;font-size:11.5px}
+html[data-theme] .pv-card .pv-desc{max-width:none}
+html[data-theme] .er-row>td{padding:0!important;background:var(--surface-2)!important;box-shadow:inset 3px 0 0 var(--accent)!important}
+html[data-theme] .er-row:hover td{background:var(--surface-2)!important}
+.er-panel{padding:16px 18px 14px;animation:erIn .14s ease-out}
+@keyframes erIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.er-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 14px}
+.er-f{display:flex;flex-direction:column;gap:5px;min-width:0;margin:0}
+.er-f>span{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+.er-f .isel,.er-f input,.er-f select{width:100%!important;box-sizing:border-box;font-size:13.5px;padding:8px 10px;border-radius:9px;height:auto}
+.er-w2{grid-column:span 2}
+.er-wide{grid-column:1/-1}
+.er-calc{padding:8px 2px;font-size:14px;font-weight:600}
+textarea.er-ta{width:100%;box-sizing:border-box;min-height:62px;resize:vertical;font:inherit;font-size:14px;line-height:1.5;padding:10px 12px;border-radius:10px}
+.er-acts{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px}
+.er-hint{margin-right:auto;font-size:11.5px;color:var(--text-3)}
+@media(max-width:899px){.er-w2{grid-column:1/-1}.er-hint{display:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.js"></script>
 <script>
@@ -1781,7 +1802,7 @@ html[data-theme] tr:hover td select.isel:not([class*="isel-status"]),html[data-t
               <select id="inc-status"><option value="Paid">Paid</option><option value="Pending">Pending</option><option value="Unpaid">Unpaid</option><option value="Written Off">Written Off</option></select>
             </div>
             <div class="ff"><label>Job Profit (auto)</label><div class="profit-preview" id="profit-preview">$0.00</div></div>
-            <div class="ff wide"><label>Description</label><input type="text" id="inc-desc" placeholder="Project details, location, deliverables..."></div>
+            <div class="ff wide"><label>Description</label><textarea id="inc-desc" class="er-ta" rows="2" oninput="erGrow(this)" placeholder="Project details, location, deliverables..."></textarea></div>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <button class="btn btn-g" onclick="saveIncome()"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save Job</button>
@@ -1835,7 +1856,7 @@ html[data-theme] tr:hover td select.isel:not([class*="isel-status"]),html[data-t
               </select>
             </div>
             <div class="ff"><label>Price ($)</label><input type="number" id="pur-price" placeholder="0.00" min="0" step="0.01"></div>
-            <div class="ff wide"><label>Description</label><input type="text" id="pur-desc" placeholder="What did you buy?"></div>
+            <div class="ff wide"><label>Description</label><textarea id="pur-desc" class="er-ta" rows="2" oninput="erGrow(this)" placeholder="What did you buy?"></textarea></div>
           </div>
           <div id="pur-inst-mount"></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -3221,7 +3242,24 @@ function cancelRowEdit(tab) {
 }
 
 // Income
-function editIncRow(id){ editing.inc=id; renderIncTable() }
+// Row editing opens a roomy panel that spans the whole row (instead of tiny inputs squeezed
+// into each column). Same field ids as before, so the save functions are unchanged.
+// Enter saves from a single-line field, Cmd/Ctrl+Enter saves from the description, Esc cancels.
+function erF(label, html, cls = '') { return `<label class="er-f ${cls}"><span>${label}</span>${html}</label>` }
+function erDesc(id, val, ph) { return `<label class="er-f er-wide"><span>Description</span><textarea id="${id}" class="er-ta" rows="2" placeholder="${ph}" oninput="erGrow(this)">${esc(val || '')}</textarea></label>` }
+function erRow(cols, fields, save, cancel) {
+  return `<tr class="editing-row er-row"><td colspan="${cols}"><div class="er-panel" data-save="${esc(save)}" data-cancel="${esc(cancel)}" onkeydown="erKey(event,this)">
+    <div class="er-grid">${fields}</div>
+    <div class="er-acts"><span class="er-hint">Enter to save · Esc to cancel</span><button class="btn btn-s btn-sm" onclick="${cancel}">Cancel</button><button class="btn btn-g btn-sm" onclick="${save}">Save changes</button></div>
+  </div></td></tr>`
+}
+function erGrow(t) { t.style.height = 'auto'; t.style.height = Math.min(320, t.scrollHeight + 2) + 'px' }
+function erKey(e, el) {
+  if (e.key === 'Escape') { e.preventDefault(); new Function(el.dataset.cancel)() }
+  else if (e.key === 'Enter' && (e.target.tagName !== 'TEXTAREA' || e.metaKey || e.ctrlKey) && e.target.tagName !== 'SELECT' && e.target.tagName !== 'BUTTON') { e.preventDefault(); new Function(el.dataset.save)() }
+}
+function erFocus() { setTimeout(() => { const p = document.querySelector('.er-panel'); if (!p) return; p.querySelectorAll('.er-ta').forEach(erGrow); p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); (p.querySelector('.er-ta') || p.querySelector('input'))?.focus() }, 30) }
+function editIncRow(id){ editing.inc=id; renderIncTable(); erFocus() }
 function calcRowProfit(){
   const a=parseFloat(document.getElementById('ier-amount')?.value)||0
   const t=parseFloat(document.getElementById('ier-travel')?.value)||0
@@ -3253,7 +3291,7 @@ function saveIncRow(id){
 }
 
 // Purchases
-function editPurRow(id){ editing.pur=id; renderPurTable() }
+function editPurRow(id){ editing.pur=id; renderPurTable(); erFocus() }
 function savePurRow(id){
   const date=document.getElementById('per-date')?.value
   const store=document.getElementById('per-store')?.value.trim()
@@ -3267,7 +3305,7 @@ function savePurRow(id){
 }
 
 // Subscriptions
-function editSubRow(id){ editing.sub=id; renderSubTable() }
+function editSubRow(id){ editing.sub=id; renderSubTable(); erFocus() }
 function saveSubRow(id){
   const name=document.getElementById('ser-name')?.value.trim()
   const amount=parseFloat(document.getElementById('ser-amount')?.value)||0
@@ -3276,10 +3314,11 @@ function saveSubRow(id){
   const start=document.getElementById('ser-start')?.value
   const endDate=document.getElementById('ser-end')?.value||null
   const kind=document.getElementById('ser-kind')?.value||''
+  const desc=(document.getElementById('ser-desc')?.value||'').trim()
   if(!name||amount<=0||!start){toast('Fill in name, amount, and start date');return}
   const list=load(K.sub), i=list.findIndex(e=>e.id===id); if(i<0)return
   const autoRenew=document.getElementById('ser-autorenew')?.value!=='Manual'
-  list[i]={...list[i],name,amount,billingType:billing,status,startDate:start,endDate,autoRenew,kind}
+  list[i]={...list[i],name,amount,billingType:billing,status,startDate:start,endDate,autoRenew,kind,desc}
   save(K.sub,list)
   if(status==='Active') processSubs()
   editing.sub=null; renderSubTable(); renderDash(); toast('Subscription updated!')
@@ -3337,7 +3376,7 @@ function editInc(id) {
   document.getElementById('inc-pay').value=e.pay||e.paymentType||e.payment_type||'Zelle'
   document.getElementById('inc-travel').value=+(e.travel||e.travelExpenses||e.travel_expenses||0)
   document.getElementById('inc-status').value=e.status||e.paymentStatus||e.payment_status||'Paid'
-  document.getElementById('inc-desc').value=e.desc||e.description||''
+  document.getElementById('inc-desc').value=e.desc||e.description||''; setTimeout(()=>erGrow(document.getElementById('inc-desc')),30)
   calcProfit(); openForm('inc')
   document.getElementById('inc-form-ttl').textContent='Edit payment'
 }
@@ -3956,7 +3995,7 @@ function editPur(id) {
   document.getElementById('pur-store').value=e.store||e.name||''
   document.getElementById('pur-cat').value=e.cat||e.category||'Drone Equipment'
   document.getElementById('pur-price').value=e.price||''
-  document.getElementById('pur-desc').value=e.desc||e.description||''
+  document.getElementById('pur-desc').value=e.desc||e.description||''; setTimeout(()=>erGrow(document.getElementById('pur-desc')),30)
   document.getElementById('pur-price').value=e.isInstallment?(e.installmentTotal||e.price||''):(e.price||'')
   instLoadForm('pur', e)
   openForm('pur')
@@ -9713,17 +9752,17 @@ function _subTableDesktop() {
     const open = _subExpanded.has(s.id), ch = subCharges(s.id, xs)
     if (s.id === editing.sub) {
       const optB = v => `<option${v === s.billingType ? ' selected' : ''}>${v}</option>`
-      return `<tr class="editing-row">
-        <td><input type="text" class="isel" id="ser-name" value="${esc(s.name)}" style="width:130px" onkeydown="if(event.key==='Enter')saveSubRow('${s.id}')"><select class="isel" id="ser-kind" style="margin-top:4px;width:130px">${kindOpts(s)}</select></td>
-        <td><input type="number" class="isel" id="ser-amount" value="${s.amount}" step="0.01" style="width:76px" title="Current price. Past charges keep their own amounts." onkeydown="if(event.key==='Enter')saveSubRow('${s.id}')"></td>
-        <td><select class="isel" id="ser-billing">${optB('Monthly')}${optB('Annual')}${optB('Every 2 Years')}${optB('Every 3 Years')}${optB('One-Time')}</select></td>
-        <td><select class="isel" id="ser-autorenew"><option value="Auto"${!isManual ? ' selected' : ''}>Auto</option><option value="Manual"${isManual ? ' selected' : ''}>Manual</option></select></td>
-        <td><input type="date" class="isel" id="ser-start" value="${s.startDate || ''}" style="width:130px"></td>
-        <td><div style="display:flex;flex-direction:column;gap:4px"><select class="isel" id="ser-status"><option${s.status === 'Active' ? ' selected' : ''}>Active</option><option${s.status === 'Inactive' ? ' selected' : ''}>Inactive</option></select><input type="date" class="isel" id="ser-end" value="${s.endDate || ''}" style="width:130px" title="Deactivation date"></div></td>
-        <td></td>
-        <td style="font-size:12px;color:var(--text-2)">${fmt(subSpent(s, xs))}<div style="font-size:10.5px">edit charges via ›</div></td>
-        <td style="white-space:nowrap"><button class="btn btn-sm btn-g" onclick="saveSubRow('${s.id}')">${icon('save', 13)} Save</button> <button class="btn btn-sm btn-s" onclick="cancelRowEdit('sub')">Cancel</button></td>
-      </tr>`
+      return erRow(9,
+        erF('Name', `<input type="text" class="isel" id="ser-name" value="${esc(s.name)}">`, 'er-w2') +
+        erF('Type', `<select class="isel" id="ser-kind">${kindOpts(s)}</select>`) +
+        erF('Price', `<input type="number" class="isel" id="ser-amount" value="${s.amount}" step="0.01" title="Current price. Past charges keep their own amounts.">`) +
+        erF('Billing', `<select class="isel" id="ser-billing">${optB('Monthly')}${optB('Annual')}${optB('Every 2 Years')}${optB('Every 3 Years')}${optB('One-Time')}</select>`) +
+        erF('Renewal', `<select class="isel" id="ser-autorenew"><option value="Auto"${!isManual ? ' selected' : ''}>Auto</option><option value="Manual"${isManual ? ' selected' : ''}>Manual</option></select>`) +
+        erF('Started', `<input type="date" class="isel" id="ser-start" value="${s.startDate || ''}">`) +
+        erF('Status', `<select class="isel" id="ser-status"><option${s.status === 'Active' ? ' selected' : ''}>Active</option><option${s.status === 'Inactive' ? ' selected' : ''}>Inactive</option></select>`) +
+        erF('Ended', `<input type="date" class="isel" id="ser-end" value="${s.endDate || ''}" title="Deactivation date">`) +
+        erDesc('ser-desc', s.desc, 'What it is, account, who it renews through...'),
+        `saveSubRow('${s.id}')`, `cancelRowEdit('sub')`)
     }
     const od = subOverdue(s)
     const next = s.status !== 'Active' ? '<span class="subx-dim">—</span>'
@@ -9740,7 +9779,7 @@ function _subTableDesktop() {
         + (isManual && s.status === 'Active' && (od || nextCharge(s) <= toStr(new Date(Date.now() + 30 * 864e5))) ? `<button class="btn btn-sm btn-g" onclick="confirmManualRenew('${s.id}')" style="font-size:10px;padding:2px 7px">Renewed</button>` : '')
     const statusSel = `<select class="isel" onchange="updateSubField('${s.id}','status',this.value)"><option${s.status === 'Active' ? ' selected' : ''}>Active</option><option${s.status === 'Inactive' ? ' selected' : ''}>Inactive</option></select>`
     return `<tr data-rid="${s.id}"${s.status !== 'Active' ? ' class="subx-off"' : ''}>
-      <td style="max-width:190px"><div style="display:flex;align-items:center;gap:2px;min-width:0"><button class="inst-chev${open ? ' open' : ''}" title="Charges" onclick="toggleSubCharges('${s.id}')">›</button><strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(s.name)}">${esc(s.name)}</strong></div>${s.desc ? `<div class="subx-desc" title="${esc(s.desc)}">${esc(s.desc)}</div>` : ''}</td>
+      <td style="max-width:190px"><div style="display:flex;align-items:center;gap:2px;min-width:0"><button class="inst-chev${open ? ' open' : ''}" title="Charges" onclick="toggleSubCharges('${s.id}')">›</button><strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(s.name)}">${esc(s.name)}</strong></div>${s.desc ? `<div class="subx-desc pv-desc" title="${esc(s.desc)}" onclick="event.stopPropagation();this.classList.toggle('open')">${esc(s.desc)}</div>` : ''}</td>
       <td>${amount}</td>
       <td style="white-space:nowrap">${credit ? '<span class="bdg bdg-gr">As needed</span>' : `<span class="bdg ${bBdg[s.billingType] || 'bdg-gr'}">${esc(s.billingType)}</span>`}</td>
       <td><div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">${renewCell}</div></td>
@@ -10172,21 +10211,21 @@ function renderIncTable() {
     const st = ivStatus(e), travel = ivTravel(e), desc = e.desc || e.description || ''
     if (e.id === editing.inc) {
       const p = +e.amount - travel
-      return `<tr class="editing-row">
-        <td><input type="date" class="isel" id="ier-date" value="${e.date}" onkeydown="if(event.key==='Enter')saveIncRow('${e.id}')"></td>
-        <td><input type="text" class="isel" id="ier-client" value="${esc(e.client)}" placeholder="Client" onkeydown="if(event.key==='Enter')saveIncRow('${e.id}')"><input type="text" class="isel" id="ier-desc" value="${esc(desc)}" placeholder="Description" style="margin-top:6px" onkeydown="if(event.key==='Enter')saveIncRow('${e.id}')"></td>
-        <td><input type="date" class="isel" id="ier-filming-date" value="${e.filmingDate || ''}"></td>
-        <td><select class="isel" id="ier-pay">${opt('Zelle', pay)}${opt('Cash', pay)}${opt('Check', pay)}${opt('Other', pay)}</select></td>
-        <td><select class="isel isel-status-${statusSlug(st)}" id="ier-status" onchange="this.className='isel isel-status-'+statusSlug(this.value)">${opt('Paid', st)}${opt('Pending', st)}${opt('Unpaid', st)}${opt('Written Off', st)}</select></td>
-        <td class="ta-r"><input type="number" class="isel" id="ier-amount" value="${e.amount}" step="0.01" oninput="calcRowProfit()" style="width:90px" onkeydown="if(event.key==='Enter')saveIncRow('${e.id}')"></td>
-        <td class="ta-r"><input type="number" class="isel" id="ier-travel" value="${travel}" min="0" step="0.01" oninput="calcRowProfit()" style="width:80px"></td>
-        <td class="ta-r" id="ier-profit"><span class="${p >= 0 ? 'pos' : 'neg'}">${fmt(p)}</span></td>
-        <td style="white-space:nowrap"><button class="btn btn-sm btn-g" onclick="saveIncRow('${e.id}')">Save</button> <button class="btn btn-sm btn-s" onclick="cancelRowEdit('inc')">Cancel</button></td>
-      </tr>`
+      return erRow(9,
+        erF('Client', `<input type="text" class="isel" id="ier-client" value="${esc(e.client)}" placeholder="Client">`, 'er-w2') +
+        erF('Paid on', `<input type="date" class="isel" id="ier-date" value="${e.date}">`) +
+        erF('Shoot date', `<input type="date" class="isel" id="ier-filming-date" value="${e.filmingDate || ''}">`) +
+        erF('Method', `<select class="isel" id="ier-pay">${opt('Zelle', pay)}${opt('Cash', pay)}${opt('Check', pay)}${opt('Other', pay)}</select>`) +
+        erF('Status', `<select class="isel isel-status-${statusSlug(st)}" id="ier-status" onchange="this.className='isel isel-status-'+statusSlug(this.value)">${opt('Paid', st)}${opt('Pending', st)}${opt('Unpaid', st)}${opt('Written Off', st)}</select>`) +
+        erF('Amount', `<input type="number" class="isel" id="ier-amount" value="${e.amount}" step="0.01" oninput="calcRowProfit()">`) +
+        erF('Expenses', `<input type="number" class="isel" id="ier-travel" value="${travel}" min="0" step="0.01" oninput="calcRowProfit()">`) +
+        erF('Profit', `<div class="er-calc num" id="ier-profit"><span class="${p >= 0 ? 'pos' : 'neg'}">${fmt(p)}</span></div>`) +
+        erDesc('ier-desc', desc, 'Project details, location, deliverables...'),
+        `saveIncRow('${e.id}')`, `cancelRowEdit('inc')`)
     }
     return `<tr class="pv-row pv-r-${statusSlug(st)}">
       <td class="pv-date">${fmtDate(e.date)}</td>
-      <td><div class="pv-client">${esc(e.client)}</div>${desc ? `<div class="pv-desc">${esc(desc)}</div>` : ''}</td>
+      <td><div class="pv-client">${esc(e.client)}</div>${desc ? `<div class="pv-desc" title="${esc(desc)}" onclick="event.stopPropagation();this.classList.toggle('open')">${esc(desc)}</div>` : ''}</td>
       <td class="pv-muted">${e.filmingDate ? fmtDate(e.filmingDate) : '—'}</td>
       <td><select class="isel" aria-label="Payment method" onchange="updateIncField('${e.id}','pay',this.value)">${opt('Zelle', pay)}${opt('Cash', pay)}${opt('Check', pay)}${opt('Other', pay)}</select></td>
       <td>${ivStatusSel(e, st)}</td>
@@ -10311,13 +10350,13 @@ function renderPurTable() {
   ])
   const rows = list.map(e => {
     const inst = purIsInstallment(e), open = inst && _purExpanded.has(e.id), desc = pvDesc(e), store = pvStore(e)
-    if (e.id === editing.pur) return `<tr class="editing-row">
-      <td><input type="date" class="isel" id="per-date" value="${e.date}" onkeydown="if(event.key==='Enter')savePurRow('${e.id}')"></td>
-      <td><input type="text" class="isel" id="per-desc" value="${esc(desc)}" placeholder="What you bought" onkeydown="if(event.key==='Enter')savePurRow('${e.id}')"><input type="text" class="isel" id="per-store" value="${esc(store)}" placeholder="Store" style="margin-top:6px" onkeydown="if(event.key==='Enter')savePurRow('${e.id}')"></td>
-      <td>${catSel(e, 'per-cat')}</td>
-      <td class="ta-r">${inst ? pvInstCell(e) : `<input type="number" class="isel" id="per-price" value="${e.price}" step="0.01" style="width:100px" onkeydown="if(event.key==='Enter')savePurRow('${e.id}')">`}</td>
-      <td style="white-space:nowrap"><button class="btn btn-sm btn-g" onclick="savePurRow('${e.id}')">Save</button> <button class="btn btn-sm btn-s" onclick="cancelRowEdit('pur')">Cancel</button></td>
-    </tr>`
+    if (e.id === editing.pur) return erRow(5,
+      erF('Store', `<input type="text" class="isel" id="per-store" value="${esc(store)}" placeholder="Store">`, 'er-w2') +
+      erF('Date', `<input type="date" class="isel" id="per-date" value="${e.date}">`) +
+      erF('Category', catSel(e, 'per-cat')) +
+      erF('Price', inst ? `<div class="er-calc">${pvInstCell(e)}</div>` : `<input type="number" class="isel" id="per-price" value="${e.price}" step="0.01">`) +
+      erDesc('per-desc', desc, 'What did you buy?'),
+      `savePurRow('${e.id}')`, `cancelRowEdit('pur')`)
     return `<tr class="pv-row" data-rid="${e.id}">
       <td class="pv-date">${inst ? `<button class="inst-chev${open ? ' open' : ''}" onclick="togglePurInst('${e.id}')" aria-expanded="${open}" title="${open ? 'Hide' : 'Show'} payment schedule">›</button>` : ''}${fmtDate(e.date)}</td>
       <td><div class="pv-client">${esc(desc || store)}${inst ? ' <span class="bdg bdg-b">Plan</span>' : ''}</div>${desc && store ? `<div class="pv-desc">${esc(store)}</div>` : ''}</td>
@@ -11506,7 +11545,7 @@ function renderSocReels() {
         <div class="ff"><label>Date added</label>
           <input type="date" id="wish-date-added"></div>
         <div class="ff wide"><label>Notes</label>
-          <input id="wish-desc" placeholder="Why you want it, which video you saw it in..."></div>
+          <textarea id="wish-desc" class="er-ta" rows="2" oninput="erGrow(this)" placeholder="Why you want it, which video you saw it in..."></textarea></div>
       </div>
       <div id="wish-modal-err" style="font-size:12px;color:var(--red)"></div>
     </div>
