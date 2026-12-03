@@ -21,3 +21,28 @@ self.addEventListener('fetch', e => {
     }).catch(() => caches.match(req).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))
   )
 })
+
+// ── Push notifications (sent by the kore-backend Worker, /push/*) ──
+// Payload: { title, body, url, tag }. iOS needs a visible notification for every push.
+self.addEventListener('push', e => {
+  let d = {}
+  try { d = e.data ? e.data.json() : {} } catch { d = { body: e.data ? e.data.text() : '' } }
+  const opts = { body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || '#opportunities' } }
+  if (d.tag) { opts.tag = d.tag; opts.renotify = true }
+  e.waitUntil(self.registration.showNotification(d.title || 'Kore', opts))
+})
+self.addEventListener('notificationclick', e => {
+  e.notification.close()
+  const target = new URL((e.notification.data && e.notification.data.url) || '#opportunities', self.registration.scope).href
+  e.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    for (const c of wins) {
+      if (c.url.startsWith(self.registration.scope)) {
+        await c.focus()
+        c.postMessage({ type: 'kore-open', url: target })
+        return
+      }
+    }
+    await self.clients.openWindow(target)
+  })())
+})

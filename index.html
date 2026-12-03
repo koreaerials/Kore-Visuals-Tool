@@ -1780,6 +1780,11 @@ body:has(.smod-overlay.open) #botbar{display:none!important}
   #panel-opps .gr-hdr-btns .btn{flex:1;justify-content:center}
 }
 
+.push-pill{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:.02em;text-transform:none;background:var(--hover,rgba(127,127,127,.15));color:var(--text-2);vertical-align:1px}
+.push-pill.on{background:rgba(48,209,88,.16);color:#30d158}
+.push-pill.warn{background:rgba(255,159,10,.16);color:#ff9f0a}
+.push-hint{margin-top:8px;padding:9px 11px;border-radius:10px;font-size:12.5px;line-height:1.45;background:rgba(255,159,10,.1);border:1px solid rgba(255,159,10,.3);color:var(--text)}
+.push-test{margin-top:10px;width:100%}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.js"></script>
 <script>
@@ -5394,6 +5399,7 @@ function openSettings() {
   refreshLogoPreview('light')
   const wuEl = document.getElementById('smod-worker-url'); if(wuEl) wuEl.value = socialCfg().workerUrl || ''; wxLoadSettingsForm()
   document.getElementById('settings-overlay').classList.add('open')
+  pushRenderSettings(); pushFetchKey()
 }
 
 function closeSettings() {
@@ -11257,6 +11263,140 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW:', err)))
 }
 
+// ── PUSH NOTIFICATIONS ────────────────────────────────────
+// Web Push through the kore-backend Worker (/push/*). The Worker holds the VAPID
+// private key and the saved subscriptions; the outreach engine calls GET /push/notify.
+// The app proves it is the owner with its Google access token (no secret in this file).
+const PUSH_DEFAULT_WORKER = 'https://kore-backend.kore-aerials.workers.dev'
+let _pushKey = localStorage.getItem('dt_push_vapid') || ''
+let _pushBusy = false
+function pushWorker() { return (typeof socWorker === 'function' && socWorker()) || PUSH_DEFAULT_WORKER }
+function pushIsIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) }
+function pushStandalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true }
+function pushSupport() {
+  if (pushIsIOS() && !pushStandalone()) return 'install'
+  if (location.protocol !== 'https:' || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'none'
+  return 'ok'
+}
+function pushDeviceName() {
+  const u = navigator.userAgent
+  return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Browser'
+}
+function pushKeyBytes(k) {
+  const s = atob(k.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((k.length + 3) % 4))
+  return Uint8Array.from(s, c => c.charCodeAt(0))
+}
+function pushKeyStr(buf) {
+  if (!buf) return ''
+  let s = ''; new Uint8Array(buf).forEach(b => s += String.fromCharCode(b))
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+async function pushFetchKey() {
+  try {
+    const r = await fetch(pushWorker() + '/push/key')
+    const j = await r.json()
+    if (j.publicKey) { _pushKey = j.publicKey; localStorage.setItem('dt_push_vapid', j.publicKey) }
+  } catch {}
+  return _pushKey
+}
+async function pushCurrentSub() {
+  try { const r = await navigator.serviceWorker.getRegistration(); return r ? await r.pushManager.getSubscription() : null } catch { return null }
+}
+async function pushPost(path, body) {
+  const token = gsGetToken()
+  if (!token) throw new Error('Sign in to Google first')
+  const r = await fetch(pushWorker() + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, ...body }) })
+  const j = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(j.error || ('Push backend error ' + r.status))
+  return j
+}
+async function pushRenderSettings() {
+  const st = document.getElementById('push-status'); if (!st) return
+  const tg = document.getElementById('push-toggle'), hint = document.getElementById('push-hint'), test = document.getElementById('push-test')
+  const sup = pushSupport()
+  let label = 'Off', cls = '', on = false, msg = ''
+  if (sup === 'install') { label = 'Not installed'; cls = 'warn'; msg = 'Add to Home Screen first, then open from the icon.<br><span style="color:var(--text-2)">Safari → Share → Add to Home Screen.</span>' }
+  else if (sup === 'none') { label = 'Not supported'; msg = 'This browser can’t receive push notifications.' }
+  else if (Notification.permission === 'denied') { label = 'Blocked'; cls = 'warn'; msg = pushIsIOS() ? 'Notifications are blocked. Turn them on in iPhone Settings → Notifications → Kore.' : 'Notifications are blocked for this site in your browser settings.' }
+  else { on = !!(await pushCurrentSub()) && localStorage.getItem('dt_push_on') === '1'; label = on ? 'On' : 'Off'; cls = on ? 'on' : '' }
+  st.textContent = label; st.className = 'push-pill' + (cls ? ' ' + cls : '')
+  tg.checked = on; tg.disabled = sup !== 'ok' || _pushBusy
+  hint.innerHTML = msg; hint.style.display = msg ? '' : 'none'
+  test.style.display = on ? '' : 'none'
+}
+function pushToggle(el) { return el.checked ? pushEnable() : pushDisable() }
+async function pushEnable() {
+  if (pushSupport() !== 'ok') { pushRenderSettings(); return }
+  // Ask first, inside the tap: iOS only shows the prompt from a user gesture.
+  let perm = Notification.permission
+  if (perm === 'default') perm = await Notification.requestPermission()
+  if (perm !== 'granted') { toast(perm === 'denied' ? 'Notifications blocked' : 'Notifications not allowed'); pushRenderSettings(); return }
+  _pushBusy = true; pushRenderSettings()
+  try {
+    if (!gsGetToken()) throw new Error('Sign in to Google first')
+    const key = _pushKey || await pushFetchKey()
+    if (!key) throw new Error('Push backend not set up yet (no /push/key)')
+    const reg = await navigator.serviceWorker.ready
+    let sub = await reg.pushManager.getSubscription()
+    if (sub && sub.options && sub.options.applicationServerKey && pushKeyStr(sub.options.applicationServerKey) !== key) { await sub.unsubscribe(); sub = null }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes(key) })
+    const j = await pushPost('/push/subscribe', { subscription: sub.toJSON(), device: pushDeviceName() })
+    localStorage.setItem('dt_push_on', '1'); localStorage.setItem('dt_push_synced', String(Date.now()))
+    toast('Push notifications on' + (j.devices > 1 ? ` (${j.devices} devices)` : ''))
+  } catch (e) {
+    localStorage.removeItem('dt_push_on')
+    toast(e.message || 'Could not turn on notifications', 4000)
+  }
+  _pushBusy = false; pushRenderSettings()
+}
+async function pushDisable() {
+  _pushBusy = true; pushRenderSettings()
+  const sub = await pushCurrentSub()
+  localStorage.removeItem('dt_push_on')
+  if (sub) {
+    try { await pushPost('/push/unsubscribe', { endpoint: sub.endpoint }) } catch {}
+    try { await sub.unsubscribe() } catch {}
+  }
+  toast('Push notifications off on this device')
+  _pushBusy = false; pushRenderSettings()
+}
+// Send a push from the app (any of your subscribed devices). Returns the Worker result.
+async function pushSend(title, body, url, tag, endpoint) {
+  return pushPost('/push/send', { title, body: body || '', url: url || '#opportunities', tag: tag || '', endpoint: endpoint || '' })
+}
+async function pushTest() {
+  const btn = document.getElementById('push-test'); if (btn) btn.disabled = true
+  try {
+    const sub = await pushCurrentSub()
+    const j = await pushSend('Test notification', 'Push is working. Tap to open Opportunities.', '#opportunities', 'test', sub && sub.endpoint)
+    toast(j.sent ? 'Test sent, check your notifications' : ('Not delivered' + (j.errors && j.errors[0] ? ': ' + j.errors[0] : '')), 4000)
+  } catch (e) { toast(e.message || 'Test failed', 4000) }
+  if (btn) btn.disabled = false
+}
+// Keep the Worker's copy fresh (once a day) so a lost/rotated subscription heals itself.
+async function pushResync() {
+  if (localStorage.getItem('dt_push_on') !== '1' || pushSupport() !== 'ok' || Notification.permission !== 'granted' || !gsGetToken()) return
+  if (Date.now() - (+localStorage.getItem('dt_push_synced') || 0) < 864e5) return
+  const sub = await pushCurrentSub()
+  if (!sub) { localStorage.removeItem('dt_push_on'); return }
+  try { await pushPost('/push/subscribe', { subscription: sub.toJSON(), device: pushDeviceName() }); localStorage.setItem('dt_push_synced', String(Date.now())) } catch {}
+}
+// Deep links from notifications: #opportunities, #leads, #inbox ... open that tab.
+const PUSH_HASH_TABS = { opportunities: 'opps', opps: 'opps', opportunity: 'opps' }
+function pushOpenHash(h) {
+  const name = String(h || '').replace(/^#/, '').trim().toLowerCase(); if (!name) return
+  const tab = PUSH_HASH_TABS[name] || name
+  if (document.querySelector(`[data-tab="${CSS.escape(tab)}"]`) && typeof navTo === 'function') {
+    navTo(tab)
+    try { history.replaceState(null, '', location.pathname + location.search) } catch {}
+  }
+}
+window.addEventListener('hashchange', () => pushOpenHash(location.hash))
+window.addEventListener('load', () => { setTimeout(() => { pushOpenHash(location.hash); pushResync() }, 600) })
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  if (e.data && e.data.type === 'kore-open') pushOpenHash(new URL(e.data.url, location.href).hash)
+})
+
 // ── SOCIAL v4 ─────────────────────────────────────────────────
 // Followers hero + 30-day metrics, cleaner reels list (cards on phones),
 // connection info folded into the page subtitle. Replaces _legacyRenderSoc*.
@@ -11990,6 +12130,18 @@ function fbStatsHtml() {
         <label style="font-size:12px;color:var(--text-2)">Rain no-fly (%)<input type="number" id="smod-wx-rainR" min="0" max="100" step="5" class="isel" style="width:100%;box-sizing:border-box;margin-top:3px"></label>
       </div>
       <div style="font-size:11px;color:var(--text-2);margin-top:5px">Job cards turn yellow at caution and red at no-fly, using the worst hour in the 3 hours from the job's start time (midday if no time is set). Saved on this device only.</div>
+    </div>
+    <div class="smod-row" id="push-row">
+      <div class="smod-lbl">Push notifications <span class="push-pill" id="push-status">Off</span></div>
+      <div class="toggle-row">
+        <span style="font-size:13px;color:var(--text-2);line-height:1.4" id="push-desc">Get a notification on this device when the outreach engine finds new opportunities.</span>
+        <label class="toggle-switch" title="Push notifications">
+          <input type="checkbox" id="push-toggle" onchange="pushToggle(this)">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="push-hint" id="push-hint" style="display:none"></div>
+      <button class="btn btn-s push-test" id="push-test" type="button" onclick="pushTest()" style="display:none">Send test notification</button>
     </div>
     <div class="smod-row">
       <div class="smod-lbl">Social backend URL (Cloudflare Worker)</div>
