@@ -2,3 +2,10 @@
 CLAUDE.md
 MAP.md
 PLANNING.md
+ROADMAP.md
+
+# Files the Claude app saves into this folder (logos etc.), never part of the site
+Claude outputs/
+
+# Cloudflare Worker snippets + local secrets (never on the public site)
+worker/
