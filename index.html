@@ -1821,6 +1821,10 @@ body:has(.smod-overlay.open) #botbar{display:none!important}
 .fb-save-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
 .fb-man{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px}
 .osc-ch{display:block;margin-top:10px}
+.opp-sp{flex:1}
+.opp-chsel{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);white-space:nowrap}
+.opp-chsel select{font:inherit;font-size:13px;padding:7px 8px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);max-width:150px}
+@media(max-width:700px){.opp-chsel span{display:none}.opp-sp{display:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.js"></script>
 <script>
@@ -11806,11 +11810,11 @@ function oppDetailHtml(o) {
     <div class="opp-acts" id="opp-acts">
       ${_opp.rejOpen ? `<div class="opp-rej"><span class="dv-lbl">Reject reason (optional)</span><div class="opp-chips">${REJ_REASONS.map(r => `<button class="fbtn${_opp.rejReason === r ? ' active' : ''}" onclick="oppRejReason(this.dataset.r)" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>
         <div class="opp-btns"><button class="btn btn-s" onclick="_opp.rejOpen=false;oppRenderActs()">Cancel</button><button class="btn opp-rej-btn" onclick="oppReject()">Confirm reject</button></div></div>`
-      : oppManual(o) ? `<div class="opp-btns"><button class="btn btn-s opp-rej-btn" onclick="${oppIsFollow(o) ? 'oppReject()' : 'oppRejectStart()'}">${icon('x', 14)} ${oppIsFollow(o) ? 'Skip follow-up' : 'Reject'}</button>${_opp.copied.has(o.id)
+      : oppManual(o) ? `<div class="opp-btns"><button class="btn btn-s opp-rej-btn" onclick="${oppIsFollow(o) ? 'oppReject()' : 'oppRejectStart()'}">${icon('x', 14)} ${oppIsFollow(o) ? 'Skip follow-up' : 'Reject'}</button><span class="opp-sp"></span>${oppChSel(o)}${_opp.copied.has(o.id)
           ? `<button class="dv-link opp-again" onclick="oppCopyOpen()">Copy again</button><button class="btn btn-g" id="opp-approve" onclick="oppMarkSent()">${icon('check-circle', 14)} Mark as sent</button>`
           : `<button class="btn btn-g" id="opp-approve" onclick="oppCopyOpen()">${icon('link', 14)} ${oppCopyLabel(o)}</button>`}</div>`
-      : oppIsFollow(o) ? `<div class="opp-btns"><button class="btn btn-s opp-rej-btn" onclick="oppReject()">${icon('x', 14)} Skip follow-up</button><button class="btn btn-g" id="opp-approve" onclick="oppApprove()">${icon('check-circle', 14)} Approve · create reply draft</button></div>`
-      : `<div class="opp-btns"><button class="btn btn-s opp-rej-btn" onclick="oppRejectStart()">${icon('x', 14)} Reject</button><button class="btn btn-g" id="opp-approve" onclick="oppApprove()">${icon('check-circle', 14)} Approve · create Gmail draft</button></div>`}
+      : oppIsFollow(o) ? `<div class="opp-btns"><button class="btn btn-s opp-rej-btn" onclick="oppReject()">${icon('x', 14)} Skip follow-up</button><span class="opp-sp"></span>${oppChSel(o)}<button class="btn btn-g" id="opp-approve" onclick="oppApprove()">${icon('check-circle', 14)} Approve · create reply draft</button></div>`
+      : `<div class="opp-btns"><button class="btn btn-s opp-rej-btn" onclick="oppRejectStart()">${icon('x', 14)} Reject</button><span class="opp-sp"></span>${oppChSel(o)}<button class="btn btn-g" id="opp-approve" onclick="oppApprove()">${icon('check-circle', 14)} Approve · create Gmail draft</button></div>`}
     </div>
   </div>`
 }
@@ -11975,6 +11979,27 @@ async function oppApproveFollow(o) {
     try { await shUpdateById(OPP_TAB, OPP_COLS, o.rid, { status: 'Approved' }) } catch {}
     toast("Couldn't remove it from the Opportunities sheet. It stays hidden here.", 5000)
   }
+}
+
+// "Reach out another way": switch this opportunity's channel (saved to its Opportunities row)
+function oppChSel(o) {
+  return `<label class="opp-chsel" title="Reach out another way"><span>Reach out via</span><select onchange="oppSetChannel(this.value)" aria-label="Reach out another way">${Object.entries(OPP_CH).map(([k, c]) => `<option value="${k}"${k === o.channel ? ' selected' : ''}>${c.l}</option>`).join('')}</select></label>`
+}
+function oppDraftFlush() {   // save pending editor text now (the debounce may not have fired yet)
+  const o = oppFind(_opp.open), bo = document.getElementById('opp-d-body'); if (!o || !bo) return
+  clearTimeout(_oppEdT)
+  const d = oppDraft(o), cur = { to: document.getElementById('opp-d-to')?.value ?? '', subject: document.getElementById('opp-d-subj')?.value ?? '', html: bo.innerHTML }
+  if (d.edited || cur.html !== d.html || cur.subject !== d.subject || cur.to !== d.to) { const all = lsGet(K_OPP_EDITS, {}); all[o.id] = cur; lsSet(K_OPP_EDITS, all) }
+}
+async function oppSetChannel(v) {
+  const o = oppFind(_opp.open); if (!o || !OPP_CH[v] || v === o.channel) return
+  const prev = o.channel
+  oppDraftFlush(); _opp.fb.note = document.getElementById('fb-note')?.value ?? _opp.fb.note; _opp.fb.proof = document.getElementById('fb-proof')?.value ?? _opp.fb.proof
+  oppPatchLocal(o.id, { channel: v }); _opp.copied.delete(o.id)
+  const y = window.scrollY; renderOpps(); window.scrollTo(0, y)
+  toast(v === 'email' ? 'Back to email: Approve creates a Gmail draft' : `Switched to ${OPP_CH[v].l}: copy, reach out, then Mark as sent`, 3500)
+  try { if (!(await shUpdateById(OPP_TAB, OPP_COLS, o.rid, { channel: v }))) throw new Error('row not found') }
+  catch (e) { console.warn('channel', e); oppPatchLocal(o.id, { channel: prev }); renderOpps(); window.scrollTo(0, y); toast("Couldn't save the channel to Sheets: " + (e.message || e), 5000) }
 }
 
 // ── Non-email channels: copy the plain-text message, open the form/profile, then Mark as sent ──
