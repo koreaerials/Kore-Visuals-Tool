@@ -1858,6 +1858,8 @@ body:has(.smod-overlay.open) #botbar{display:none!important}
 .inc-tag.proof{color:var(--accent-text);border-color:rgba(255,162,76,.4);background:rgba(255,162,76,.1)}
 a.inc-tag.link{color:var(--accent-text);text-decoration:none}
 .fb-proof-opts .fbtn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opp-price{display:block;font-size:12.5px;font-weight:600;color:var(--green);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.opp-price-sec .opp-sec-b,.opp-price-sec>div:last-child{color:var(--text)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.js"></script>
 <script>
@@ -11744,7 +11746,7 @@ function renderSocReels() {
 // row append, or a delete/update of the row found by id in a fresh read, so rows the engine adds
 // while the app is open are never lost. Columns are matched by header name (engine order wins).
 const OPP_TAB = 'Opportunities', REJ_TAB = 'Rejected', FB_TAB = 'Feedback'
-const OPP_COLS = ['id','foundAt','status','tier','estValue','category','title','eventType','summary','eventDetails','eventDate','address','contacts','history','whyFlagged','flightNotes','images','sources','draftTo','draftSubject','draftHtml','nextStep','kind','sendOn','followupOf','threadId','proof','laanc','channel','contactUrl']
+const OPP_COLS = ['id','foundAt','status','tier','estValue','category','title','eventType','summary','eventDetails','eventDate','address','contacts','history','whyFlagged','flightNotes','images','sources','draftTo','draftSubject','draftHtml','nextStep','kind','sendOn','followupOf','threadId','proof','laanc','channel','contactUrl','suggestedPrice']
 const REJ_COLS = ['id','title','company','address','url','rejectedAt','reason']
 const REJ_REASONS = ['Not my type of work', 'Too small', 'Too far', 'Already contacted', 'Other']
 const K_OPPS = 'dt_opps', K_OPP_EDITS = 'dt_opp_edits', K_OPP_PENDING = 'dt_opp_pending', K_GM_SIG = 'dt_gm_sig'
@@ -11867,6 +11869,7 @@ function oppFromRow(head, r) {
   o.eventDate = ldDateCell(o.eventDate); o.foundAt = ldDateCell(o.foundAt) || o.foundAt
   o.status = o.status.trim() || 'Review'
   o.kind = String(o.kind || '').trim().toLowerCase() === 'followup' ? 'followup' : 'new'
+  o.suggestedPrice = String(o.suggestedPrice ?? '').trim()
   o.channel = oppChannel(o.channel); o.contactUrl = String(o.contactUrl || '').trim()
   o.sendOn = ldDateCell(o.sendOn); o.followupOf = String(o.followupOf || '').trim(); o.threadId = String(o.threadId || '').trim()
   o.contacts = oppJson(o.contacts, []).filter(c => c && typeof c === 'object')
@@ -12023,6 +12026,7 @@ function oppCardHtml(o) {
       <span class="ld-top"><span class="ld-name">${oppTierBadge(o)}${esc(o.title || '(untitled)')}</span>${o.estValue ? `<span class="num ld-amt ld-est" title="Estimated value">~${fmt(o.estValue)}</span>` : ''}</span>
       <span class="ld-chips">${oppKindChips(o)}${o.category ? `<span class="bdg bdg-gr">${esc(o.category)}</span>` : ''}${o.eventType ? `<span class="ld-src">${esc(o.eventType)}</span>` : ''}</span>
       ${o.eventDate ? `<span class="ld-ev">${icon('calendar', 12)} ${fmtDate(o.eventDate)} · ${oppDays(o.eventDate)}</span>` : ''}
+      ${o.suggestedPrice ? `<span class="opp-price" title="${esc(o.suggestedPrice)}">Suggested price: ${esc(o.suggestedPrice.split(/\n/)[0])}</span>` : ''}
       ${o.whyFlagged ? `<span class="ld-why">${esc(o.whyFlagged)}</span>` : ''}
     </span>
   </button>`
@@ -12050,10 +12054,11 @@ function oppDetailHtml(o) {
     ${gal}${map}
     <div class="opp-cols"><div>
       ${oppSec('Summary', oppTxt(o.summary))}
+      ${oppSec('Est. value', o.estValue ? `<span class="num">${fmt(o.estValue)}</span>${LD_TIERS[o.tier] ? ` <span class="ld-src">Tier ${o.tier}: ${LD_TIERS[o.tier].d}</span>` : ''}` : '')}
+      ${oppSec('Suggested price', oppTxt(o.suggestedPrice), 'opp-price-sec')}
       ${oppSec('Event details', oppTxt(o.eventDetails))}
       ${oppSec('Why flagged', oppTxt(o.whyFlagged))}
       ${oppSec('Best proof to mention', oppTxt(o.proof), 'opp-proof')}
-      ${oppSec('Est. value', o.estValue ? `<span class="num">${fmt(o.estValue)}</span>${LD_TIERS[o.tier] ? ` <span class="ld-src">Tier ${o.tier}: ${LD_TIERS[o.tier].d}</span>` : ''}` : '')}
       ${oppSec('Flight notes', (String(o.laanc || '').trim() ? `<div class="opp-laanc"><b>Airspace (LAANC)</b><span>${oppTxt(o.laanc)}</span><a href="${OPP_FAA_MAP}" target="_blank" rel="noopener">Check on FAA map ↗</a></div>` : '') + oppTxt(o.flightNotes), 'opp-flight')}
     </div><div>
       ${oppSec('Contacts', contacts)}
