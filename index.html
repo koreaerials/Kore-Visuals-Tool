@@ -1860,6 +1860,10 @@ a.inc-tag.link{color:var(--accent-text);text-decoration:none}
 .fb-proof-opts .fbtn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .opp-price{display:block;font-size:12.5px;font-weight:600;color:var(--green);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .opp-price-sec .opp-sec-b,.opp-price-sec>div:last-child{color:var(--text)}
+.jv-pipe{font-size:13px;font-weight:600;margin-left:4px}
+.jv-tag.jv-lead{border:0;cursor:pointer;font:inherit;font-size:11.5px;color:var(--accent-text);background:rgba(255,162,76,.12)}
+.ld-job{font-size:12.5px;font-weight:600;padding:0}
+.dv-stage-leads .dv-stage-bar{background:var(--accent-text,#ffa24c)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.js"></script>
 <script>
@@ -2436,7 +2440,8 @@ a.inc-tag.link{color:var(--accent-text);text-decoration:none}
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button class="btn btn-p" onclick="quotePrint()">Print / Export PDF</button>
-          <button class="btn btn-g" onclick="quoteToJob()">Convert to Job</button>
+          <button class="btn btn-s" onclick="quoteToLead()">Save to Leads (quoted)</button>
+          <button class="btn btn-g" onclick="quoteToJob()">Book as Job</button>
           <button class="btn btn-s" onclick="quoteClear()">Clear Quote</button>
         </div>
       </div>
@@ -2543,8 +2548,6 @@ a.inc-tag.link{color:var(--accent-text);text-decoration:none}
       <div class="smod-row">
         <div class="smod-lbl">Stage</div>
         <select id="job-stage">
-          <option value="Lead">Lead</option>
-          <option value="Quoted">Quoted</option>
           <option value="Booked">Booked</option>
           <option value="Shooting">Shooting</option>
           <option value="Editing">Editing</option>
@@ -2847,9 +2850,9 @@ const SHEET_SCHEMA = {
   },
   [K.jobs]: {
     tab: 'Jobs',
-    cols: ['id','name','clientName','clientId','stage','filmingDate','filmingTime','amount','notes','incomeId','createdAt','calendarEventId','agrId','location'],
-    toRow: o => [o.id,o.name,o.clientName||'',o.clientId||'',o.stage||'Lead',o.filmingDate||'',o.filmingTime||'',o.amount||0,o.notes||'',o.incomeId||'',o.createdAt||'',o.calendarEventId||'',o.agrId||'',o.location||''],
-    toObj: r => ({id:r[0]||'',name:r[1]||'',clientName:r[2]||'',clientId:r[3]||'',stage:r[4]||'Lead',filmingDate:r[5]||'',filmingTime:r[6]||'',amount:r[7]||0,notes:r[8]||'',incomeId:r[9]||'',createdAt:r[10]||'',calendarEventId:r[11]||'',agrId:r[12]||'',location:r[13]||''})
+    cols: ['id','name','clientName','clientId','stage','filmingDate','filmingTime','amount','notes','incomeId','createdAt','calendarEventId','agrId','location','leadId'],
+    toRow: o => [o.id,o.name,o.clientName||'',o.clientId||'',o.stage||'Booked',o.filmingDate||'',o.filmingTime||'',o.amount||0,o.notes||'',o.incomeId||'',o.createdAt||'',o.calendarEventId||'',o.agrId||'',o.location||'',o.leadId||''],
+    toObj: r => ({id:r[0]||'',name:r[1]||'',clientName:r[2]||'',clientId:r[3]||'',stage:r[4]||'Booked',filmingDate:r[5]||'',filmingTime:r[6]||'',amount:r[7]||0,notes:r[8]||'',incomeId:r[9]||'',createdAt:r[10]||'',calendarEventId:r[11]||'',agrId:r[12]||'',location:r[13]||'',leadId:r[14]||''})
   },
   [K.agr]: {
     tab: 'Agreements',
@@ -4030,6 +4033,21 @@ function quoteClear() {
   selectQuoteClient('')
 }
 
+// A quote that isn't booked yet belongs in Leads: creates (or updates) a Quoted lead for the client
+function quoteToLead() {
+  const client = (document.getElementById('quote-client').value || '').trim(), total = quoteReqTotal(), meta = _readQuoteMeta()
+  if (!total) { toast('Add at least one line item first'); return }
+  if (!client) { toast('Pick or type the client first'); return }
+  const all = leadsAll(), ex = all.find(l => LD_OPEN.includes(l.status) && [l.name, l.company, l.clientName].some(v => (v || '').toLowerCase() === client.toLowerCase()))
+  const l = ex ? { ...ex } : { id: uid(), name: client, company: '', email: '', phone: '', instagram: '', source: '', category: '', touches: [], clientName: client, jobId: '', closedAt: '', lostReason: '', tier: '', estValue: 0, why: '', signalUrl: '', draft: '', foundBy: '', createdAt: today(), notes: '' }
+  l.status = 'Quoted'; l.quote = +total.toFixed(2); l.lastContact = today(); l.nextFollowUp = ldAddDays(today(), 3)
+  if (meta.shootDate) l.eventDate = meta.shootDate
+  const note = [`Quote ${fmt(total)}${meta.shootDate ? ' for ' + fmtDate(meta.shootDate) : ''}${meta.location ? ' at ' + meta.location : ''}`, meta.notes].filter(Boolean).join(': ')
+  l.notes = [l.notes, note].filter(Boolean).join('\n')
+  l.touches = [...(l.touches || []), { d: today(), t: 'note', n: `Quoted ${fmt(total)}` }].slice(-40)
+  leadPut(l)
+  actionToast(`${ex ? 'Updated' : 'Added'} ${client} in Leads › Quoted (${fmt(total)})`, 'Open', () => { navTo('leads'); setTimeout(() => leadOpen(l.id), 60) }, 7000)
+}
 function quoteToJob() {
   const client=document.getElementById('quote-client').value||''
   const total=quoteReqTotal()
@@ -4042,7 +4060,7 @@ function quoteToJob() {
     await openJobForm()
     if(client) selectJobClient(client)
     document.getElementById('job-amount').value=total.toFixed(2)
-    document.getElementById('job-stage').value='Quoted'
+    document.getElementById('job-stage').value='Booked'
     if(meta.shootDate) document.getElementById('job-filming-date').value=meta.shootDate
     if(meta.start) document.getElementById('job-filming-time').value=meta.start
     if(meta.location) document.getElementById('job-location').value=meta.location; const jn=[meta.end&&`Ends: ${fmtTime12(meta.end)}`,meta.notes].filter(Boolean).join('\n')
@@ -4052,11 +4070,14 @@ function quoteToJob() {
 }
 
 // ── JOBS ──────────────────────────────────────────────
-const JOB_STAGES = ['Lead','Quoted','Booked','Shooting','Editing','Delivered','Invoiced','Paid']
+const JOB_STAGES = ['Booked','Shooting','Editing','Delivered','Invoiced','Paid']
+const JOB_PRE = ['Lead', 'Quoted']            // old pre-sale stages: now the Leads tab; such jobs show under Booked
+function jobStage(j) { return JOB_PRE.includes(j.stage) || !j.stage ? 'Booked' : j.stage }
+let _jobLeadId = ''                            // set by a won lead opening the job form (links job <-> lead on save)
 
 async function openJobForm(id) {
   const overlay=document.getElementById('job-form-overlay'); if(!overlay)return
-  overlay.classList.add('open')
+  overlay.classList.add('open'); _jobLeadId=''
   // Load clients if not yet loaded
   if(_clients===null) await loadClientsFromSheets()
   // Populate client ms-wrap dropdown — CRM names + fallback from income entries
@@ -4069,7 +4090,7 @@ async function openJobForm(id) {
     document.getElementById('job-edit-id').value=e.id
     document.getElementById('job-name').value=e.name
     selectJobClient(e.clientName||'')
-    document.getElementById('job-stage').value=e.stage||'Lead'
+    document.getElementById('job-stage').value=jobStage(e)
     document.getElementById('job-filming-date').value=e.filmingDate||''
     document.getElementById('job-filming-time').value=e.filmingTime||''; document.getElementById('job-location').value=e.location||''
     document.getElementById('job-amount').value=e.amount||''
@@ -4079,7 +4100,7 @@ async function openJobForm(id) {
     document.getElementById('job-edit-id').value=''
     document.getElementById('job-name').value=''
     selectJobClient('')
-    document.getElementById('job-stage').value='Lead'
+    document.getElementById('job-stage').value='Booked'
     document.getElementById('job-filming-date').value=''
     document.getElementById('job-filming-time').value=''; document.getElementById('job-location').value=''
     document.getElementById('job-amount').value=''
@@ -4089,6 +4110,7 @@ async function openJobForm(id) {
 }
 function closeJobForm() {
   const overlay=document.getElementById('job-form-overlay'); if(overlay)overlay.classList.remove('open')
+  _jobLeadId=''
 }
 function switchExportSection(section) {
   document.querySelectorAll('#export-subnav .jobs-subnav-btn').forEach(b => b.classList.toggle('on', b.dataset.section === section))
@@ -4117,6 +4139,7 @@ async function saveJob() {
   const entry={
     id:id||uid(),name,clientName,clientId,stage,filmingDate,filmingTime,amount,notes,location:jobLoc,
     incomeId:existing?.incomeId||'',
+    leadId:existing?.leadId||_jobLeadId||'',
     createdAt:existing?.createdAt||today(),
     calendarEventId:existing?.calendarEventId||'',
     agrId:existing?.agrId||''
@@ -4140,11 +4163,37 @@ async function saveJob() {
   }
   if(id){const i=list.findIndex(j=>j.id===id);if(i>=0)list[i]=entry}else list.push(entry)
   save(K.jobs,list); gsQueueSync(K.jobs)
+  jobLinkLead(entry)
   // If stage is Invoiced, auto-create income as Pending
   if(stage==='Invoiced') await jobCreateIncomeIfNeeded(entry)
   closeJobForm(); renderJobsBoard(); toast(id?'Job updated!':'Job created!')
 }
 
+// ── Leads ↔ Jobs link ── job.leadId and lead.jobId point at each other (set when a won lead
+// opens the job form). Amount and Paid flow back to the lead's Feedback row (wonAmount).
+function jobLinkLead(job) {
+  if (!job.leadId) return
+  const l = leadFind(job.leadId); if (!l) return
+  let ch = false
+  if (l.jobId !== job.id) { l.jobId = job.id; ch = true }
+  if (l.status !== 'Won') { l.status = 'Won'; l.closedAt = l.closedAt || today(); l.nextFollowUp = ''; ch = true }
+  if (ch) leadPut(l); else fbLeadChanged(l)
+}
+function jobLead(job) { return (job.leadId && leadFind(job.leadId)) || leadsAll().find(l => l.jobId === job.id) || null }
+function jobOpenLead(id) { const j = load(K.jobs).find(x => x.id === id), l = j && jobLead(j); if (!l) { toast('Lead not found'); return } closeJobForm(); navTo('leads'); setTimeout(() => leadOpen(l.id), 60) }
+function leadOpenJob(id) { const l = leadFind(id), j = l?.jobId && load(K.jobs).find(x => x.id === l.jobId); if (!j) { toast('That job was deleted'); return } navTo('jobs'); setTimeout(() => openJobForm(j.id), 60) }
+// Old jobs still in Lead/Quoted: move them to Leads (the job card is removed) or keep them as Booked
+function jobToLead(id) {
+  const list = load(K.jobs), j = list.find(x => x.id === id); if (!j) return
+  if (!confirm(`Move "${j.name}" to Leads as ${j.stage === 'Quoted' ? 'Quoted' : 'Contacted'}? The job card is removed${j.calendarEventId ? ' (its calendar event stays)' : ''}.`)) return
+  const lead = { id: uid(), name: j.clientName || j.name, company: '', email: '', phone: '', instagram: '', source: '', category: '', status: j.stage === 'Quoted' ? 'Quoted' : 'Contacted',
+    quote: +j.amount || 0, nextFollowUp: today(), lastContact: j.createdAt || today(), createdAt: j.createdAt || today(), notes: [j.name, j.notes].filter(Boolean).join('\n'),
+    touches: [], clientName: j.clientName || '', jobId: '', closedAt: '', lostReason: '', tier: '', estValue: 0, eventDate: j.filmingDate || '', why: '', signalUrl: '', draft: '', foundBy: '' }
+  leadPut(lead)
+  save(K.jobs, list.filter(x => x.id !== id)); gsQueueSync(K.jobs)
+  renderJobsBoard(); renderDash(); actionToast(`Moved to Leads › ${LD_LABEL[lead.status]}`, 'Open', () => { navTo('leads'); setTimeout(() => leadOpen(lead.id), 60) }, 6000)
+}
+function jobKeepBooked(id) { const list = load(K.jobs), j = list.find(x => x.id === id); if (!j) return; j.stage = 'Booked'; save(K.jobs, list); gsQueueSync(K.jobs); renderJobsBoard(); toast('Kept as Booked') }
 async function delJob(id) {
   if(!confirm('Delete this job?'))return
   const list=load(K.jobs)
@@ -4160,7 +4209,7 @@ async function jobSetStage(id, stage) {
   //  Paid -> Invoiced      -> the entry goes back to Pending
   if(list[i].incomeId){
     const inc=load(K.inc), ii=inc.findIndex(e=>e.id===list[i].incomeId), e=inc[ii]
-    if(e && ['Lead','Quoted','Booked','Shooting','Editing','Delivered'].includes(stage)){
+    if(e && ['Booked','Shooting','Editing','Delivered'].includes(stage)){
       if(e.status==='Pending'||e.status==='Unpaid'){
         if(!confirm(`Moving "${list[i].name}" back to ${stage} removes its ${fmt(e.amount)} ${e.status.toLowerCase()} entry from Income. Continue?`)) return
         inc.splice(ii,1); save(K.inc,inc); list[i].incomeId=''
@@ -4172,6 +4221,7 @@ async function jobSetStage(id, stage) {
     } else if(!e) list[i].incomeId=''
   }
   list[i].stage=stage
+  if(list[i].leadId) setTimeout(()=>jobLinkLead(list[i]),0)
   if(stage==='Booked' && list[i].filmingDate && !list[i].calendarEventId && gsGetToken()) {
     const calTitle=`${list[i].name}${list[i].clientName?' — '+list[i].clientName:''}`
     const evLink=await gcCreateEvent(list[i].filmingDate, calTitle, list[i].notes||'', list[i].filmingTime||undefined)
@@ -4205,6 +4255,7 @@ async function jobMarkPaid(id) {
   }
   list[i].stage='Paid'
   save(K.jobs,list); gsQueueSync(K.jobs)
+  jobLinkLead(list[i])
   renderJobsBoard(); renderIncTable(); renderDash(); toast(`${job.name} marked as paid`); kvConfetti()
 }
 
@@ -7243,7 +7294,8 @@ function ldCard(l) {
   const fu = !LD_OPEN.includes(l.status) ? '' : !l.nextFollowUp ? '<span class="ld-fu">No follow-up set</span>'
     : due ? `<span class="ld-fu due">${late > 0 ? `Follow up · ${late}d late` : 'Follow up today'}</span>` : `<span class="ld-fu">Follow up ${fmtDate(l.nextFollowUp)}</span>`
   const last = l.lastContact ? `Last contact ${ldDaysAgo(l.lastContact) === 0 ? 'today' : ldDaysAgo(l.lastContact) + 'd ago'}` : (l.status === 'Target' ? 'Not pitched yet' : 'No contact logged')
-  const closedLine = l.status === 'Won' ? `Won ${l.closedAt ? fmtDate(l.closedAt) : ''}` : l.status === 'Lost' ? `Lost${l.lostReason ? ': ' + esc(l.lostReason) : ''}` : ''
+  const lj = l.jobId && load(K.jobs).find(j => j.id === l.jobId)
+  const closedLine = l.status === 'Won' ? `Won ${l.closedAt ? fmtDate(l.closedAt) : ''}${lj ? ` · <button class="dv-link ld-job" onclick="leadOpenJob('${l.id}')">Job: ${esc(lj.name)} · ${esc(jobStage(lj))} →</button>` : ''}` : l.status === 'Lost' ? `Lost${l.lostReason ? ': ' + esc(l.lostReason) : ''}` : ''
   const acts = [{ label: 'Edit', icon: 'pencil', fn: `leadOpen('${l.id}')` }]
   if (LD_OPEN.includes(l.status) || l.status === 'Target') {
     acts.push({ label: 'Log contact (no message)', icon: 'check-circle', fn: `ldLogTouch('${l.id}','note','Logged')` })
@@ -7364,6 +7416,9 @@ async function ldOfferJob(l) {
   ldTagClient(l)
   selectJobClient(ldClientName(l))
   document.getElementById('job-stage').value = 'Booked'
+  _jobLeadId = l.id
+  if (!document.getElementById('job-name').value) document.getElementById('job-name').value = l.company || l.name || ''
+  if (l.eventDate && !document.getElementById('job-filming-date').value) document.getElementById('job-filming-date').value = l.eventDate
   if (l.quote) document.getElementById('job-amount').value = l.quote
   if (l.notes) document.getElementById('job-notes').value = l.notes
   document.getElementById('job-name').focus()
@@ -7999,7 +8054,7 @@ function openAgrUploadModal() {
     jobList.forEach(j => {
       const o = document.createElement('option')
       o.value = 'job:' + j.id
-      o.textContent = (j.name||'(no name)') + ' — ' + (j.stage||'Lead')
+      o.textContent = (j.name||'(no name)') + ' — ' + jobStage(j)
       og1.appendChild(o)
     })
     sel.appendChild(og1)
@@ -10363,7 +10418,7 @@ function _subTableDesktop() {
 // Hero net profit, a "Needs attention" inbox built from live data, the
 // revenue/expense chart, a pipeline strip and "Coming up". Replaces the old
 // drag-to-reorder widget grid (_legacyRenderDash, unused).
-const DASH_STAGES = ['Lead','Quoted','Booked','Shooting','Editing','Delivered','Invoiced']
+const DASH_STAGES = ['Booked','Shooting','Editing','Delivered','Invoiced']
 const DASH_RANGE_LBL = { all:'All time', month:'This month', year:'This year', custom:'Custom range' }
 
 // Everything that wants a decision from you, most urgent first.
@@ -10400,7 +10455,7 @@ function dashAttention() {
     if (j.stage === 'Delivered') items.push({ lvl: 1, ico: 'document', tone: 'amber', title: `Invoice ${job.name}`, sub: `Delivered${job.amt}`, act: 'Open', fn: "navTo('jobs')" })
     else if ((j.stage === 'Booked' || j.stage === 'Shooting') && j.filmingDate && j.filmingDate < t) items.push({ lvl: 1, ico: 'calendar', tone: 'teal', title: `Shoot done? Move ${job.name} along`, sub: `Filmed ${fmtDate(j.filmingDate)}${job.amt}`, act: 'Open', fn: "navTo('jobs')" })
     else if (j.stage === 'Editing') items.push({ lvl: 0, ico: 'pencil', tone: 'teal', title: `${job.name} in editing`, sub: `${j.filmingDate ? 'Shot ' + fmtDate(j.filmingDate) : 'In progress'}${job.amt}`, act: 'Open', fn: "navTo('jobs')" })
-    else if ((j.stage === 'Lead' || j.stage === 'Quoted') && j.createdAt && days(j.createdAt) >= 7) items.push({ lvl: 0, ico: 'users', tone: 'amber', title: `Follow up: ${job.name}`, sub: `${j.stage} for ${days(j.createdAt)} days${job.amt}`, act: 'Open', fn: "navTo('jobs')" })
+    else if (JOB_PRE.includes(j.stage)) items.push({ lvl: 0, ico: 'users', tone: 'amber', title: `Move ${job.name} to Leads`, sub: `Old "${j.stage}" job${job.amt}: deals before booking live in Leads now`, act: 'Move', fn: `jobToLead('${j.id}')` })
   })
   return items.sort((a, b) => b.lvl - a.lvl)
 }
@@ -10445,7 +10500,7 @@ function renderDash() {
   const outstanding = loadP(K.inc).filter(e => e.status === 'Pending' || e.status === 'Unpaid')
   const outAmt = outstanding.reduce((s, e) => s + (+e.amount || 0), 0)
   const jobs = load(K.jobs)
-  const active = jobs.filter(j => DASH_STAGES.includes(j.stage))
+  const active = jobs.filter(j => DASH_STAGES.includes(jobStage(j)))
   const pipeAmt = privacyMode() ? 0 : active.reduce((s, j) => s + (+j.amount || 0), 0)
 
   // Greeting
@@ -10464,13 +10519,14 @@ function renderDash() {
     </div>`).join('') + (att.length > 6 ? `<div class="dv-more">+${att.length - 6} more</div>` : '')
     : `<div class="dv-clear">${icon('check-circle', 20)}<div><b>All caught up</b><span>Nothing needs you right now.</span></div></div>`
 
-  const strip = DASH_STAGES.map(s => {
-    const n = jobs.filter(j => j.stage === s).length
+  const openLeads = leadsAll().filter(l => LD_OPEN.includes(l.status)).length
+  const strip = `<button class="dv-stage dv-stage-leads${openLeads ? ' on' : ''}" onclick="navTo('leads')"><span class="dv-stage-bar"></span><span class="dv-stage-l">Leads</span><span class="dv-stage-n num">${openLeads}</span></button>` + DASH_STAGES.map(s => {
+    const n = jobs.filter(j => jobStage(j) === s && j.stage !== 'Paid').length
     return `<button class="dv-stage${n ? ' on' : ''}" onclick="navTo('jobs')"><span class="dv-stage-bar"></span><span class="dv-stage-l">${s}</span><span class="dv-stage-n num">${n}</span></button>`
   }).join('')
-  const list = active.sort((a, b) => DASH_STAGES.indexOf(b.stage) - DASH_STAGES.indexOf(a.stage)).slice(0, 5).map(j => `
+  const list = active.sort((a, b) => DASH_STAGES.indexOf(jobStage(b)) - DASH_STAGES.indexOf(jobStage(a))).slice(0, 5).map(j => `
     <button class="dv-job" onclick="navTo('jobs')">
-      <span class="dv-chip dv-chip-${DASH_STAGES.indexOf(j.stage) >= 6 ? 'amber' : DASH_STAGES.indexOf(j.stage) >= 3 ? 'teal' : 'gray'}">${esc(j.stage)}</span>
+      <span class="dv-chip dv-chip-${jobStage(j) === 'Invoiced' ? 'amber' : ['Editing', 'Delivered'].includes(jobStage(j)) ? 'teal' : 'gray'}">${esc(jobStage(j))}</span>
       <span class="dv-job-txt"><span class="dv-att-t">${esc(j.name || 'Job')}</span><span class="dv-att-s">${esc(j.clientName || '')}${j.filmingDate ? (j.clientName ? ' · ' : '') + fmtDate(j.filmingDate) : ''}</span></span>
       <span class="num dv-job-amt">${j.amount ? fmt(j.amount) : ''}</span>
     </button>`).join('')
@@ -10543,8 +10599,8 @@ function renderDash() {
 // ── JOBS v4 ───────────────────────────────────────────────────
 // Board (drag between stages, one-tap "next stage") and List views, search,
 // optional paid jobs. Replaces the expand-to-act kanban (_legacyRenderJobsBoard).
-const JV_NEXT = { Lead:'Quoted', Quoted:'Booked', Booked:'Shooting', Shooting:'Editing', Editing:'Delivered', Delivered:'Invoiced' }
-const JV_NEXT_LBL = { Lead:'Mark quoted', Quoted:'Book it', Booked:'Start shoot', Shooting:'To editing', Editing:'Delivered', Delivered:'Invoice' }
+const JV_NEXT = { Booked:'Shooting', Shooting:'Editing', Editing:'Delivered', Delivered:'Invoiced' }
+const JV_NEXT_LBL = { Booked:'Start shoot', Shooting:'To editing', Editing:'Delivered', Delivered:'Invoice' }
 ICONS.pin = ICONS.pin || '<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>'
 let _jvQ = ''
 let _jvDrag = null
@@ -10562,10 +10618,11 @@ function jvWhen(job) {
   const d = Math.round((toDate(job.filmingDate) - toDate(today())) / 864e5)
   const t = job.filmingTime ? ' · ' + fmtTime12(job.filmingTime) : ''
   const lbl = d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : d > 1 && d <= 6 ? `In ${d} days` : fmtDate(job.filmingDate).replace(/, \d{4}$/, m => job.filmingDate.slice(0, 4) === today().slice(0, 4) ? '' : m)
-  const early = ['Lead','Quoted','Booked','Shooting'].includes(job.stage)
+  const early = ['Booked','Shooting'].includes(jobStage(job))
   return { lbl: lbl + t, tone: early && d < 0 ? 'late' : d >= 0 && d <= 7 && early ? 'soon' : '' }
 }
 function jvNextBtn(job) {
+  if (JOB_PRE.includes(job.stage)) return `<button class="jv-next" onclick="event.stopPropagation();jobToLead('${job.id}')" title="This job was a ${job.stage}: deals before booking live in Leads now">Move to Leads <span aria-hidden="true">→</span></button>`
   if (job.stage === 'Invoiced') return `<button class="jv-next jv-pay" onclick="event.stopPropagation();jobMarkPaid('${job.id}')">${icon('check-circle', 13)} Mark paid</button>`
   const n = JV_NEXT[job.stage]; if (!n) return ''
   return `<button class="jv-next" onclick="event.stopPropagation();jobSetStage('${job.id}','${n}')" title="Move to ${n}">${JV_NEXT_LBL[job.stage]} <span aria-hidden="true">→</span></button>`
@@ -10576,9 +10633,16 @@ function jvMenu(job) {
     { label: 'Edit job', icon: 'pencil', fn: `openJobForm('${job.id}')` },
     ...(job.stage !== 'Paid' ? [{ label: 'Mark paid', icon: 'check-circle', fn: `jobMarkPaid('${job.id}')` }] : []),
     ...(job.agrId ? [{ label: 'View agreement', icon: 'paperclip', fn: `viewJobAgreement('${job.agrId}')` }] : []),
+    ...(jobLead(job) ? [{ label: 'Open lead', icon: 'users', fn: `jobOpenLead('${job.id}')` }] : []),
+    ...(JOB_PRE.includes(job.stage) ? [{ label: 'Move to Leads', icon: 'users', fn: `jobToLead('${job.id}')` }, { label: 'Keep as Booked', icon: 'check-circle', fn: `jobKeepBooked('${job.id}')` }] : []),
     'sep', ...moves, 'sep',
     { label: 'Delete', icon: 'trash', danger: true, fn: `delJob('${job.id}')` }
   ])
+}
+function jvLeadTag(job) { return jobLead(job) ? `<button class="jv-tag jv-lead" onclick="event.stopPropagation();jobOpenLead('${job.id}')" title="Open the lead this job came from">${icon('users', 12)}From lead</button>` : '' }
+function jvPipeLink() {
+  const open = leadsAll().filter(l => LD_OPEN.includes(l.status)), q = open.filter(l => l.status === 'Quoted').reduce((s, l) => s + (+l.quote || 0), 0)
+  return open.length ? ` <button class="dv-link jv-pipe" onclick="navTo('leads')">Pipeline: ${open.length} open lead${open.length !== 1 ? 's' : ''}${q ? ` · ${fmt(q)} quoted` : ''} →</button>` : ''
 }
 function jvTag(ico, txt, cls) { return `<span class="jv-tag${cls ? ' ' + cls : ''}">${icon(ico, 12)}${txt}</span>` }
 
@@ -10589,15 +10653,15 @@ function renderJobsBoard() {
   const q = _jvQ.trim().toLowerCase()
   const match = j => !q || [j.name, j.clientName, j.location, j.notes].some(v => (v || '').toLowerCase().includes(q))
   const stages = JOB_STAGES.filter(s => s !== 'Paid')
-  const active = all.filter(j => stages.includes(j.stage))
+  const active = all.filter(j => stages.includes(jobStage(j)))
 
   // Header summary + controls state
   const pipe = active.reduce((s, j) => s + (+j.amount || 0), 0)
   const next = active.filter(j => j.filmingDate && j.filmingDate >= today()).sort((a, b) => (a.filmingDate + (a.filmingTime || '')).localeCompare(b.filmingDate + (b.filmingTime || '')))[0]
   const sub = document.getElementById('jv-sub')
   if (sub) sub.innerHTML = active.length
-    ? `<b>${active.length}</b> active · <b>${fmt(pipe)}</b> in the pipeline${next ? ` · next shoot: <b>${esc(next.name)}</b>, ${jvWhen(next).lbl}` : ''}`
-    : 'No active jobs. Add one to start tracking.'
+    ? `<b>${active.length}</b> active · <b>${fmt(pipe)}</b> booked${next ? ` · next shoot: <b>${esc(next.name)}</b>, ${jvWhen(next).lbl}` : ''}${jvPipeLink()}`
+    : 'No active jobs. Add one to start tracking.' + jvPipeLink()
   document.getElementById('jv-v-board')?.classList.toggle('on', view === 'board')
   document.getElementById('jv-v-list')?.classList.toggle('on', view === 'list')
   const pw = document.getElementById('jv-paid-wrap'); if (pw) pw.style.display = view === 'list' ? '' : 'none'
@@ -10607,9 +10671,9 @@ function renderJobsBoard() {
   if (view === 'board') {
     el.className = 'jv-board'
     // Empty stages shrink to a slim drop target so all 7 fit without scrolling
-    el.style.gridTemplateColumns = stages.map(st => active.some(j => j.stage === st && match(j)) ? 'minmax(176px,1fr)' : '46px').join(' ')
+    el.style.gridTemplateColumns = stages.map(st => active.some(j => jobStage(j) === st && match(j)) ? 'minmax(176px,1fr)' : '46px').join(' ')
     el.innerHTML = stages.map(stage => {
-      const jobs = active.filter(j => j.stage === stage && match(j))
+      const jobs = active.filter(j => jobStage(j) === stage && match(j))
         .sort((a, b) => (a.filmingDate || '9999').localeCompare(b.filmingDate || '9999'))
       const sum = jobs.reduce((s, j) => s + (+j.amount || 0), 0)
       const cards = jobs.map(job => {
@@ -10618,7 +10682,7 @@ function renderJobsBoard() {
           ondragstart="jvDragStart(event,'${job.id}')" ondragend="jvDragEnd(event)" onclick="openJobForm('${job.id}')" onkeydown="if(event.key==='Enter')openJobForm('${job.id}')">
           <div class="jv-name">${esc(job.name)}</div>
           ${job.clientName || job.amount ? `<div class="jv-card-top jv-meta"><span style="flex:1;min-width:0">${esc(job.clientName || '')}</span>${job.amount ? `<span class="jv-amt">${fmt(job.amount)}</span>` : ''}</div>` : ''}
-          ${w || job.location || job.agrId ? `<div class="jv-tags">${w ? jvTag('calendar', w.lbl, w.tone ? 'jv-' + w.tone : '') : ''}${job.location ? jvTag('pin', esc(job.location)) : ''}${job.agrId ? jvTag('paperclip', 'Agreement') : ''}</div>` : ''}
+          ${w || job.location || job.agrId || jobLead(job) || JOB_PRE.includes(job.stage) ? `<div class="jv-tags">${JOB_PRE.includes(job.stage) ? jvTag('alert', 'Was ' + job.stage, 'jv-late') : ''}${w ? jvTag('calendar', w.lbl, w.tone ? 'jv-' + w.tone : '') : ''}${job.location ? jvTag('pin', esc(job.location)) : ''}${job.agrId ? jvTag('paperclip', 'Agreement') : ''}${jvLeadTag(job)}</div>` : ''}
           ${wxSlot(job)}
           <div class="jv-card-f">${jvNextBtn(job)}${jvMenu(job)}</div>
         </div>`
@@ -10631,7 +10695,7 @@ function renderJobsBoard() {
   } else {
     el.className = 'jv-list'; el.style.gridTemplateColumns = ''
     const order = s => JOB_STAGES.indexOf(s)
-    const rows = all.filter(j => (stages.includes(j.stage) || (showPaid && j.stage === 'Paid')) && match(j))
+    const rows = all.filter(j => (stages.includes(jobStage(j)) || (showPaid && j.stage === 'Paid')) && match(j))
       .sort((a, b) => (a.stage === 'Paid') - (b.stage === 'Paid')
         || (a.stage === 'Paid' ? (b.filmingDate || '').localeCompare(a.filmingDate || '') : 0)
         || (a.filmingDate || '9999').localeCompare(b.filmingDate || '9999')
@@ -10639,8 +10703,8 @@ function renderJobsBoard() {
     el.innerHTML = rows.length ? `<div class="jv-row jv-row-h"><span>Stage</span><span>Job</span><span>Shoot</span><span class="jv-loc">Location</span><span style="text-align:right">Amount</span><span></span></div>` + rows.map(job => {
       const w = jvWhen(job)
       return `<div class="jv-row jv-st-${job.stage}${job.stage === 'Paid' ? ' jv-paid-row' : ''}" role="button" tabindex="0" onclick="openJobForm('${job.id}')" onkeydown="if(event.key==='Enter')openJobForm('${job.id}')">
-        <span class="jv-c-st"><span class="jv-chip">${job.stage}</span></span>
-        <span class="jv-c-job jv-cell"><span style="font-weight:600">${esc(job.name)}</span>${job.clientName ? `<div class="jv-cell-2">${esc(job.clientName)}</div>` : ''}</span>
+        <span class="jv-c-st"><span class="jv-chip">${JOB_PRE.includes(job.stage) ? 'Was ' + job.stage : job.stage}</span></span>
+        <span class="jv-c-job jv-cell"><span style="font-weight:600">${esc(job.name)}</span>${job.clientName || jobLead(job) ? `<div class="jv-cell-2">${esc(job.clientName || '')}${jvLeadTag(job)}</div>` : ''}</span>
         <span class="jv-c-when jv-cell">${w ? `<span class="${w.tone === 'late' ? 'jv-tag jv-late' : w.tone === 'soon' ? 'jv-tag jv-soon' : ''}">${w.lbl}</span>` : '<span style="color:var(--text-3)">No date</span>'}${job.location ? `<span class="jv-m-loc"> · ${esc(job.location)}</span>` : ''}</span>
         <span class="jv-loc jv-cell" style="color:var(--text-2)">${esc(job.location || '')}</span>
         <span class="jv-amt">${job.amount ? fmt(job.amount) : ''}</span>
@@ -10665,7 +10729,7 @@ function jvDrop(ev, col) {
   ev.preventDefault(); col.classList.remove('jv-over')
   const id = _jvDrag || ev.dataTransfer.getData('text/plain'); _jvDrag = null
   const job = load(K.jobs).find(j => j.id === id)
-  if (job && job.stage !== col.dataset.stage) jobSetStage(id, col.dataset.stage)
+  if (job && (job.stage !== col.dataset.stage)) jobSetStage(id, col.dataset.stage)
 }
 
 // ── INCOME v4 ─────────────────────────────────────────────────
@@ -12693,6 +12757,8 @@ async function fbCheckSent(force) {
 }
 // Lead → outcome on its Feedback row. Called from leadPut on every lead change.
 function fbWonAmount(l) {
+  const lj = l.jobId && load(K.jobs).find(j => j.id === l.jobId)
+  if (lj) { const inc = lj.incomeId && load(K.inc).find(e => e.id === lj.incomeId); return +(inc && inc.status === 'Paid' ? inc.amount : lj.amount) || +l.quote || 0 }
   const nm = ldClientName(l).toLowerCase()
   const jobs = load(K.jobs).filter(j => (j.clientName || '').toLowerCase() === nm && (!l.closedAt || (j.createdAt || j.filmingDate || '9999') >= l.closedAt.slice(0, 10)))
   return Math.max(0, ...jobs.map(j => +j.amount || 0)) || +l.quote || 0
@@ -12763,7 +12829,7 @@ function outreachScoreHtml() {
   const q = leads.filter(l => +l.quote > 0 && ['Quoted', 'Won', 'Lost'].includes(l.status) && inR(l.quotedAt || l.closedAt || l.lastContact || l.createdAt))
   const w = leads.filter(l => l.status === 'Won' && inR(l.closedAt || l.lastContact || l.createdAt))
   const qSum = q.reduce((s, l) => s + (+l.quote || 0), 0), wSum = w.reduce((s, l) => s + fbWonAmount(l), 0)
-  const big = load(K.jobs).filter(j => !['Lead', 'Quoted'].includes(j.stage) && +j.amount >= 5000).length   // all time, the long-term goal
+  const big = load(K.jobs).filter(j => !JOB_PRE.includes(j.stage) && +j.amount >= 5000).length   // all time, the long-term goal
   const deals = [...q.map(l => ({ v: +l.quote || 0, k: 'quote', n: l.company || l.name })), ...w.map(l => ({ v: fbWonAmount(l), k: 'won', n: l.company || l.name }))].sort((a, b) => b.v - a.v)
   const top = deals[0]
   const rate = sent ? Math.round(replies / sent * 100) + '%' : '·'
