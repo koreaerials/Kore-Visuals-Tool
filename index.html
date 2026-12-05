@@ -1864,6 +1864,38 @@ a.inc-tag.link{color:var(--accent-text);text-decoration:none}
 .jv-tag.jv-lead{border:0;cursor:pointer;font:inherit;font-size:11.5px;color:var(--accent-text);background:rgba(255,162,76,.12)}
 .ld-job{font-size:12.5px;font-weight:600;padding:0}
 .dv-stage-leads .dv-stage-bar{background:var(--accent-text,#ffa24c)}
+/* ── Phone fine-tuning (≤899px only, desktop unchanged) ── */
+@media(max-width:899px){
+  /* iOS zooms into any field whose text is under 16px: keep every field at 16px */
+  html[data-theme] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),html[data-theme] select,html[data-theme] textarea,html[data-theme] [contenteditable=true]{font-size:16px}
+  /* checkboxes back to a normal size (the 44px field height was stretching them) */
+  html[data-theme] input[type=checkbox]:not(.toggle-switch input),html[data-theme] input[type=radio]{min-height:0!important;width:20px;height:20px;flex:0 0 20px;margin:0;accent-color:#ffa24c;vertical-align:middle}
+  /* filter dropdowns (All Clients / All Services / client picker) as tall as other fields */
+  html[data-theme] .ms-btn{min-height:44px;font-size:14px;border-radius:12px}
+  /* Subscriptions: the Billing chips are hidden on phone, so hide their label too; no sideways wiggle */
+  html[data-theme] #sub-filter > .lbl:first-child{display:none!important}
+  html[data-theme] .sv-kinds{margin:0 -12px 12px;padding:0 12px}
+  /* Opportunities action bar: one even row (Reject · channel · More) + full-width main button */
+  html[data-theme] #opp-acts .opp-btns:has(.opp-chsel){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+  html[data-theme] #opp-acts .opp-btns:has(.opp-chsel) .opp-sp{display:none}
+  html[data-theme] #opp-acts .opp-btns:has(.opp-chsel) > button,html[data-theme] #opp-acts .opp-btns:has(.opp-chsel) > select,html[data-theme] #opp-acts .opp-btns:has(.opp-chsel) > .opp-chsel{width:100%;max-width:none;min-height:46px;height:46px;margin:0;box-sizing:border-box}
+  html[data-theme] #opp-acts .opp-chsel span{display:none}
+  html[data-theme] #opp-acts .opp-chsel select,html[data-theme] #opp-acts .opp-more{width:100%;max-width:none;height:46px;min-height:46px;border-radius:12px;padding:0 10px;font-size:15px;font-weight:600}
+  html[data-theme] #opp-acts .opp-btns:has(.opp-chsel) .opp-rej-btn{border-radius:12px;padding:0 8px;font-size:15px}
+  html[data-theme] #opp-acts .opp-btns:has(.opp-chsel) #opp-approve{grid-column:1/-1}
+  html[data-theme] #opp-acts .opp-again{border:1px solid var(--line-2);border-radius:12px;background:var(--surface);font-weight:600;font-size:14px}
+  html[data-theme] #opp-acts .opp-schedbar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  html[data-theme] #opp-acts .opp-schedbar .opp-sched-q,html[data-theme] #opp-acts .opp-schedbar input{grid-column:1/-1;width:100%}
+  html[data-theme] #opp-acts .opp-schedbar .opp-sp{display:none}
+  html[data-theme] #opp-acts .opp-schedbar > button{min-height:46px}
+  /* segmented tabs (Leads, Opportunities) use the full width */
+  html[data-theme] .ld-seg:not(#mail-seg){display:flex;width:100%}
+  html[data-theme] .ld-seg:not(#mail-seg) .ld-seg-btn{flex:1 1 0;justify-content:center}
+  /* no keyboard on a phone */
+  html[data-theme] .mail-keys{display:none}
+  /* small tap targets */
+  html[data-theme] .dv-menu-btn{min-height:36px;padding-top:6px;padding-bottom:6px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.js"></script>
 <script>
@@ -5748,6 +5780,29 @@ function closeMobDrawer(){
   document.getElementById('mob-drawer').classList.remove('open')
   document.body.style.overflow=''
 }
+// ── Phone: swipe right to open the menu, swipe left to close it ──────────────
+// Ignored when the swipe starts in a field, a sideways-scrolling row (tabs, chips, job board,
+// photo gallery) or an open form, so those keep scrolling normally.
+(function () {
+  if (!('ontouchstart' in window)) return
+  let sx = 0, sy = 0, st = 0, ok = false
+  const hScroll = el => { for (let e = el; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (/(auto|scroll)/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 2) return true } return false }
+  const blocked = el => !!(el.closest && el.closest('input, textarea, select, [contenteditable="true"], .opp-gal, .opp-map, canvas, .smod-overlay.open, .no-swipe')) || hScroll(el)
+  document.addEventListener('touchstart', e => {
+    ok = false
+    if (e.touches.length !== 1 || innerWidth > 899) return
+    const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now()
+    ok = sx > 18 && !blocked(e.target)        // leave the screen edge to the browser's own back swipe
+  }, { passive: true })
+  document.addEventListener('touchend', e => {
+    if (!ok) return; ok = false
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy
+    if (Math.abs(dx) < 70 || Math.abs(dy) > 60 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - st > 800) return
+    const open = document.getElementById('mob-drawer')?.classList.contains('open')
+    if (dx > 0 && !open && !document.querySelector('.smod-overlay.open, #gs-signin-overlay:not([style*="none"]) .x')) openMobDrawer()
+    else if (dx < 0 && open) closeMobDrawer()
+  }, { passive: true })
+})()
 function mobNavTo(t){
   closeMobDrawer()
   localStorage.setItem('dt_active_tab', t)
