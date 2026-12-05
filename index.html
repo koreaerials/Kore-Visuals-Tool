@@ -4040,7 +4040,7 @@ function quoteToLead() {
   if (!client) { toast('Pick or type the client first'); return }
   const all = leadsAll(), ex = all.find(l => LD_OPEN.includes(l.status) && [l.name, l.company, l.clientName].some(v => (v || '').toLowerCase() === client.toLowerCase()))
   const l = ex ? { ...ex } : { id: uid(), name: client, company: '', email: '', phone: '', instagram: '', source: '', category: '', touches: [], clientName: client, jobId: '', closedAt: '', lostReason: '', tier: '', estValue: 0, why: '', signalUrl: '', draft: '', foundBy: '', createdAt: today(), notes: '' }
-  l.status = 'Quoted'; l.quote = +total.toFixed(2); l.lastContact = today(); l.nextFollowUp = ldAddDays(today(), 3)
+  l.status = 'Quoted'; l.quote = +total.toFixed(2); l.lastContact = today(); ldSetAutoFU(l, ldAddDays(today(), 3))
   if (meta.shootDate) l.eventDate = meta.shootDate
   const note = [`Quote ${fmt(total)}${meta.shootDate ? ' for ' + fmtDate(meta.shootDate) : ''}${meta.location ? ' at ' + meta.location : ''}`, meta.notes].filter(Boolean).join(': ')
   l.notes = [l.notes, note].filter(Boolean).join('\n')
@@ -7229,6 +7229,10 @@ function leadPut(lead) { const list = leadsAll(); const i = list.findIndex(x => 
   if (i >= 0) list[i] = lead; else list.push(lead); save(K.leads, list); fbLeadChanged(lead) }
 function ldAddDays(d, n) { const x = toDate(d); x.setDate(x.getDate() + n); return toStr(x) }
 function ldDaysAgo(d) { return d ? Math.round((toDate(today()) - toDate(d)) / 864e5) : null }
+// Outreach (engine) leads never get an automatic follow-up date: only one you set yourself or the
+// engine writes (when a contact asked to reconnect on a date). Other sources keep the auto dates.
+function ldAutoFU(l) { return (l?.source || '') !== 'Outreach' }
+function ldSetAutoFU(l, d) { if (ldAutoFU(l)) l.nextFollowUp = d }
 function ldDue(l, t = today()) { return LD_OPEN.includes(l.status) && l.nextFollowUp && l.nextFollowUp <= t }
 function ldWeekStart(t = today()) { const d = toDate(t); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return toStr(d) }
 function ldWeekTouches() { const ws = ldWeekStart(); return leadsAll().reduce((n, l) => n + (l.touches || []).filter(x => x.d >= ws && x.t !== 'reply').length, 0) }
@@ -7291,7 +7295,7 @@ function renderLeads() {
 
 function ldCard(l) {
   const t = today(), due = ldDue(l, t), late = l.nextFollowUp ? ldDaysAgo(l.nextFollowUp) : null
-  const fu = !LD_OPEN.includes(l.status) ? '' : !l.nextFollowUp ? '<span class="ld-fu">No follow-up set</span>'
+  const fu = !LD_OPEN.includes(l.status) ? '' : !l.nextFollowUp ? (ldAutoFU(l) ? '<span class="ld-fu">No follow-up set</span>' : '')
     : due ? `<span class="ld-fu due">${late > 0 ? `Follow up · ${late}d late` : 'Follow up today'}</span>` : `<span class="ld-fu">Follow up ${fmtDate(l.nextFollowUp)}</span>`
   const last = l.lastContact ? `Last contact ${ldDaysAgo(l.lastContact) === 0 ? 'today' : ldDaysAgo(l.lastContact) + 'd ago'}` : (l.status === 'Target' ? 'Not pitched yet' : 'No contact logged')
   const lj = l.jobId && load(K.jobs).find(j => j.id === l.jobId)
@@ -7393,8 +7397,8 @@ function ldMarkQuoted(id) {
   const v = window.prompt(`Quote amount for ${l.name} ($):`, l.quote || '')
   if (v === null) return
   l.status = 'Quoted'; l.quote = +String(v).replace(/[^0-9.]/g, '') || l.quote || 0
-  l.nextFollowUp = ldAddDays(today(), 3)
-  leadPut(l); renderLeads(); toast(`Quoted · follow up ${fmtDate(l.nextFollowUp)}`)
+  ldSetAutoFU(l, ldAddDays(today(), 3))
+  leadPut(l); renderLeads(); toast(l.nextFollowUp ? `Quoted · follow up ${fmtDate(l.nextFollowUp)}` : 'Quoted')
 }
 function leadLost(id) {
   const l = leadFind(id); if (!l) return
@@ -7403,7 +7407,7 @@ function leadLost(id) {
   l.status = 'Lost'; l.lostReason = why.trim(); l.closedAt = today(); l.nextFollowUp = ''
   leadPut(l); renderLeads(); toast('Marked lost')
 }
-function leadReopen(id) { const l = leadFind(id); if (!l) return; l.status = l.quote ? 'Quoted' : 'Contacted'; l.closedAt = ''; l.lostReason = ''; l.nextFollowUp = today(); leadPut(l); renderLeads(); toast('Reopened') }
+function leadReopen(id) { const l = leadFind(id); if (!l) return; l.status = l.quote ? 'Quoted' : 'Contacted'; l.closedAt = ''; l.lostReason = ''; ldSetAutoFU(l, today()); leadPut(l); renderLeads(); toast('Reopened') }
 function leadDel(id) { const l = leadFind(id); if (!l || !confirm(`Delete ${l.name}?`)) return; _ldDeleted.add(id); save(K.leads, leadsAll().filter(x => x.id !== id)); renderLeads(); toast('Deleted') }
 function leadWin(id) {
   const l = leadFind(id); if (!l) return
@@ -7450,10 +7454,10 @@ function ldLogTouch(id, kind, label) {
   l.touches = [...(l.touches || []), { d: t, t: kind, n: label || '' }].slice(-40)
   l.lastContact = t
   if (l.status === 'Target' || l.status === 'New') l.status = 'Contacted'
-  l.nextFollowUp = ldAddDays(t, 3)
+  ldSetAutoFU(l, ldAddDays(t, 3))
   leadPut(l); renderLeads()
   if (document.getElementById('panel-dashboard')?.classList.contains('on')) renderDash()
-  toast(`Logged · follow up ${fmtDate(l.nextFollowUp)}`)
+  toast(ldAutoFU(l) ? `Logged · follow up ${fmtDate(l.nextFollowUp)}` : 'Logged')
 }
 
 // ── Templates ──
@@ -12285,11 +12289,11 @@ async function oppApprove(mode = 'send') {
   let leadId = orig?.leadId || ''
   if (!fu) {
     const lead = oppLeadFrom(o, d)
-    if (sentMode) { lead.status = 'Contacted'; lead.lastContact = today(); lead.nextFollowUp = ldAddDays(today(), 3); lead.touches = [{ d: today(), t: 'email', n: 'Outreach email sent' }] }
+    if (sentMode) { lead.status = 'Contacted'; lead.lastContact = today(); lead.touches = [{ d: today(), t: 'email', n: 'Outreach email sent' }] }
     leadPut(lead); leadId = lead.id
   } else if (sentMode) {
     const l = leadId && leadFind(leadId)
-    if (l) { l.touches = [...(l.touches || []), { d: today(), t: 'email', n: 'Follow-up sent' }].slice(-40); l.lastContact = today(); if (l.status === 'Target' || l.status === 'New') l.status = 'Contacted'; l.nextFollowUp = ldAddDays(today(), 3); leadPut(l) }
+    if (l) { l.touches = [...(l.touches || []), { d: today(), t: 'email', n: 'Follow-up sent' }].slice(-40); l.lastContact = today(); if (l.status === 'Target' || l.status === 'New') l.status = 'Contacted'; ldSetAutoFU(l, ldAddDays(today(), 3)); leadPut(l) }
   }
   const f = fbNew(o, fu ? 'followup-approved' : 'approved', fbx, { channel: 'email', leadId, gmailDraftId: res.draftId || '', gmailThreadId: res.threadId || '', draftSubject: res.subject,
     ...(fu ? { followupOf: o.followupOf } : {}), ...(sentMode ? { sentAt: now, draftFinal: res.html } : {}), ...(mode === 'schedule' && !schedErr ? { scheduledAt: sendAt } : {}) })
@@ -12443,10 +12447,10 @@ async function oppMarkSent() {
   let leadId = ''
   if (oppIsFollow(o)) {
     const orig = oppOrig(o), l = orig?.leadId && leadFind(orig.leadId)
-    if (l) { l.touches = [...(l.touches || []), { d: today(), t: kind, n: label }].slice(-40); l.lastContact = today(); if (l.status === 'Target' || l.status === 'New') l.status = 'Contacted'; l.nextFollowUp = ldAddDays(today(), 7); leadPut(l); leadId = l.id }
+    if (l) { l.touches = [...(l.touches || []), { d: today(), t: kind, n: label }].slice(-40); l.lastContact = today(); if (l.status === 'Target' || l.status === 'New') l.status = 'Contacted'; ldSetAutoFU(l, ldAddDays(today(), 7)); leadPut(l); leadId = l.id }
   } else {
     const lead = oppLeadFrom(o, d)
-    lead.status = 'Contacted'; lead.lastContact = today(); lead.nextFollowUp = ldAddDays(today(), 7)
+    lead.status = 'Contacted'; lead.lastContact = today()
     lead.touches = [{ d: today(), t: kind, n: label }]
     lead.notes = `Channel: ${ch}${oppContactUrl(o) ? ' · ' + oppContactUrl(o) : ''}\n` + (lead.notes || '')
     leadPut(lead); leadId = lead.id
@@ -12729,7 +12733,7 @@ function fbApplySent(f, ms, html) {
     if (l && !(l.touches || []).some(x => x.n === tn && (!fu || x.d === d))) {
       l.touches = [...(l.touches || []), { d, t: 'email', n: tn }].slice(-40)
       l.lastContact = d; if (l.status === 'Target' || l.status === 'New') l.status = 'Contacted'
-      if (!l.nextFollowUp || l.nextFollowUp < ldAddDays(d, 3)) l.nextFollowUp = ldAddDays(d, 3)
+      if (ldAutoFU(l) && (!l.nextFollowUp || l.nextFollowUp < ldAddDays(d, 3))) l.nextFollowUp = ldAddDays(d, 3)
       leadPut(l)
     }
   }
