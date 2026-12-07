@@ -60,38 +60,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sa
 .card{background:var(--card);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--card-border);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
 
 /* SUMMARY CARDS — shared by dashboard widgets and tab summary rows */
-.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:10px}
-.sum-sub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:18px}
-.sum-card{background:var(--card);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--card-border);border-radius:var(--r);box-shadow:var(--shadow);padding:26px 28px}
-.sum-card .lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--text-2);margin-bottom:10px}
-.sum-card .val{font-size:40px;font-weight:700;letter-spacing:-1.5px}
-.sum-card .sub{font-size:12px;color:var(--text-2);margin-top:5px}
 /* Secondary cards sit visually behind the primary row: flatter, softer, less contrast */
-.sum-sub-card{background:rgba(255,255,255,0.36);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid rgba(255,255,255,0.55);border-radius:var(--r);box-shadow:0 2px 10px rgba(0,0,0,0.04);padding:14px 16px;display:flex;flex-direction:column}
-[data-theme="dark"] .sum-sub-card{background:rgba(28,28,34,0.5);border-color:rgba(255,255,255,0.06);box-shadow:0 2px 10px rgba(0,0,0,0.25)}
-.sum-sub-card .lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-2);margin-bottom:5px;opacity:.75}
-.sum-sub-card .val{font-size:15px;font-weight:700;letter-spacing:-.3px;margin-top:auto}
 .g{color:var(--green)}.r{color:var(--red)}.b{color:var(--blue)}.o{color:var(--orange)}
 
 /* DASHBOARD WIDGET GRID */
 #dash-widgets{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:16px}
-.dw[data-span="2"]{grid-column:span 2}
-.dw[data-span="4"]{grid-column:span 4}
-.dw[data-span="6"]{grid-column:span 6}
 @media(max-width:880px){
   #dash-widgets{grid-template-columns:1fr 1fr 1fr;align-items:start}
-  #dash-widgets .sum-card{grid-column:1/-1;padding:16px 18px}
-  #dash-widgets .sum-card .val{font-size:26px}
-  #dash-widgets .sum-sub-card{grid-column:span 1;padding:10px 12px}
-  #dash-widgets .sum-sub-card .val{font-size:12px}
   #dash-widgets .card{grid-column:span 3}
-  #dash-widgets .dw[data-span="6"]{grid-column:1/-1}
-  #dash-widgets .dw[data-wi="10"]{grid-column:1/-1}
-  #dash-widgets .dw[data-wi="8"]{order:999}
 }
-.dw{cursor:grab;user-select:none;min-width:0}
-.dw.dw-drag{opacity:.4;cursor:grabbing}
-.dw-ph{background:rgba(0,122,255,.07);border:2px dashed rgba(0,122,255,.28);border-radius:var(--r)}
 
 /* FILTER BAR */
 .fbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
@@ -139,8 +116,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .btn-p:hover{background:#0066d6;transform:translateY(-1px)}
 .btn-g{background:var(--green);color:#fff;box-shadow:0 4px 14px rgba(52,199,89,0.28)}
 .btn-g:hover{background:#28a748}
-.btn-o{background:var(--orange);color:#fff}
-.btn-v{background:var(--purple);color:#fff;box-shadow:0 4px 14px rgba(175,82,222,0.25)}
 .btn-s{background:rgba(255,255,255,0.7);color:var(--text);border:1px solid rgba(0,0,0,0.1)}
 .btn-s:hover{background:rgba(255,255,255,0.95)}
 .btn-d{background:var(--red);color:#fff}
@@ -357,19 +332,11 @@ svg{flex-shrink:0}
 [data-theme="dark"] tbody tr:hover td{background:rgba(255,255,255,0.075)}
 [data-theme="dark"] tfoot td{background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.1)}
 [data-theme="dark"] .link-form-area{background:transparent}
-[data-theme="dark"] .row-pending td{background:rgba(255,149,0,0.1)!important}
-[data-theme="dark"] .row-pending:hover td{background:rgba(255,149,0,0.16)!important}
-[data-theme="dark"] .row-unpaid td{background:rgba(255,69,58,0.1)!important}
-[data-theme="dark"] .row-unpaid:hover td{background:rgba(255,69,58,0.16)!important}
 [data-theme="dark"] .dr-inputs input{background:rgba(255,255,255,0.09);border-color:rgba(255,255,255,0.13);color:var(--text)}
 
 /* BACKUP BANNER */
 
 /* PENDING / UNPAID INCOME ROWS */
-.row-pending td{background:rgba(255,149,0,0.07)!important}
-.row-pending:hover td{background:rgba(255,149,0,0.13)!important}
-.row-unpaid td{background:rgba(255,69,58,0.07)!important}
-.row-unpaid:hover td{background:rgba(255,69,58,0.13)!important}
 
 /* INLINE EDITING ROW */
 .editing-row td{background:rgba(0,122,255,0.06)!important;padding:6px 6px}
@@ -397,8 +364,6 @@ svg{flex-shrink:0}
 .gs-card p{color:var(--text-2);font-size:13.5px;line-height:1.55;margin-bottom:28px}
 .gs-btn-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px 24px;border-radius:14px;border:1.5px solid rgba(0,0,0,0.12);background:#fff;color:#3c4043;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:12px;transition:box-shadow .15s;font-family:inherit}
 .gs-btn-google:hover{box-shadow:0 2px 14px rgba(0,0,0,0.15)}
-.gs-btn-skip{background:none;border:none;color:var(--text-2);font-size:13px;cursor:pointer;padding:6px 12px;border-radius:8px;font-family:inherit}
-.gs-btn-skip:hover{color:var(--text);background:rgba(0,0,0,0.05)}
 
 /* PRIVACY MODE */
 #privacy-banner{display:none;position:sticky;top:61px;z-index:99;padding:7px 20px;background:rgba(175,82,222,0.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(175,82,222,0.2);text-align:center;font-size:12px;font-weight:600;color:#7935b8;letter-spacing:.1px}
@@ -458,13 +423,6 @@ body.privacy-mode #privacy-banner{display:block}
   #hdr-title{display:none}
   .main{padding:16px 12px}
   .sec-hdr h2{font-size:18px}
-  .sum-grid{grid-template-columns:1fr}
-  .sum-card{padding:16px 16px}
-  .sum-card .val{font-size:27px}
-  .sum-sub-grid{grid-template-columns:1fr 1fr 1fr}
-  .sum-sub-card{padding:10px 10px}
-  .sum-sub-card .lbl{font-size:9px;letter-spacing:.3px}
-  .sum-sub-card .val{font-size:13px;letter-spacing:-.3px}
   .fg{grid-template-columns:1fr}
   .smod-overlay{padding:0;align-items:flex-end}
   .smod{border-radius:24px 24px 0 0;max-width:100%;max-height:92vh;overflow-y:auto}
@@ -480,11 +438,8 @@ body.privacy-mode #privacy-banner{display:block}
   .quote-line-item>select{grid-column:1/-1}
   .quote-custom{grid-template-columns:1fr 1fr}
   .quote-custom>input[type=text]{grid-column:1/-1}
-  .kanban-board{flex-direction:column;overflow-x:visible}
-  .kanban-col{flex:none;width:100%}
   input[type="date"]{min-width:0;width:100%!important}
   .ff{min-width:0}
-  #jobs-hdr-btns .btn{flex:1 1 calc(50% - 5px);justify-content:center;text-align:center}
   #inc-toggle-btn,#pur-toggle-btn,#sub-toggle-btn{min-height:36px;padding:7px 16px;font-size:13px}
 }
 
@@ -500,18 +455,8 @@ body.privacy-mode #privacy-banner{display:block}
 .fu-overdue{background:rgba(255,59,48,.13);color:#ff3b30}
 .fu-soon{background:rgba(255,149,0,.13);color:#ff9500}
 .fu-ok{background:rgba(52,199,89,.13);color:#34c759}
-.cli-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;transition:box-shadow .15s,border-color .15s;display:flex;align-items:center;gap:12px}
-.cli-card:hover{border-color:var(--blue);box-shadow:0 0 0 2px rgba(0,122,255,.12)}
-.cli-avatar{width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0}
-.cli-card-info{flex:1;min-width:0}
-.cli-card-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cli-card-sub{font-size:12px;color:var(--text-2);margin-top:2px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
-.cli-card-meta{text-align:right;flex-shrink:0;font-size:12px;color:var(--text-2)}
-.cli-card-rev{font-weight:700;font-size:14px;color:var(--blue);margin-bottom:2px}
 .cli-detail-hdr{display:flex;align-items:center;gap:12px;margin-bottom:18px}
 .cli-detail-avatar{width:50px;height:50px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex-shrink:0}
-.cli-ct-row{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;background:rgba(0,0,0,0.02)}
-[data-theme=dark] .cli-ct-row{background:rgba(255,255,255,0.03)}
 
 /* ── JOBS SUB-NAV ── */
 .jobs-subnav{display:flex;gap:4px;background:rgba(255,255,255,0.4);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:12px;border:1px solid rgba(255,255,255,0.65);padding:4px;margin-bottom:20px;width:fit-content}
@@ -522,15 +467,6 @@ body.privacy-mode #privacy-banner{display:block}
 [data-theme=dark] .jobs-subnav-btn.on{background:rgba(255,255,255,0.15);color:#60b4ff}
 
 /* ── KANBAN BOARD ── */
-.kanban-board{display:flex;gap:12px;overflow-x:auto;padding-bottom:16px}
-.kanban-col{flex:0 0 195px;background:rgba(255,255,255,0.45);border-radius:var(--r);border:1px solid var(--card-border);padding:12px}
-.kanban-col-hdr{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-2);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
-.job-card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:8px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.05)}
-.job-card:hover{box-shadow:0 4px 16px rgba(0,0,0,0.1)}
-.job-card .job-name{font-size:13px;font-weight:600;margin-bottom:3px}
-.job-card .job-meta{font-size:11px;color:var(--text-2)}
-.job-card-expanded{background:rgba(0,122,255,0.05);border-top:1px solid var(--card-border);margin-top:8px;padding-top:8px}
-[data-theme=dark] .kanban-col{background:rgba(255,255,255,0.06)}
 
 /* ── PRICING ── */
 .pricing-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
@@ -573,8 +509,6 @@ body.privacy-mode #privacy-banner{display:block}
 .soc-conn{display:flex;align-items:flex-start;gap:11px;padding:13px 15px;border-radius:10px;border:1px solid var(--line);background:rgba(255,149,0,0.07);margin-bottom:14px}
 .soc-conn .t{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px}
 .soc-conn .d{font-size:12.5px;color:var(--text-2);line-height:1.45}
-.soc-cap{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
-@media(max-width:760px){.soc-cap{max-width:140px}}
 
 /* ── WORKSPACE MODE TOGGLE ───────────────────────────────────── */
 /* One button; its label names the workspace the click takes you to. */
@@ -584,7 +518,6 @@ body.privacy-mode #privacy-banner{display:block}
 @media(max-width:600px){.mode-toggle{padding:7px 9px}.mode-toggle #mode-toggle-lbl{display:none}}
 .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 .btn:disabled:hover{filter:none}
-@media(max-width:900px){.mode-btn span{display:none}.mode-btn{padding:6px 8px}}
 
 /* ── WISHLIST ────────────────────────────────────────────────── */
 .wish-name{font-weight:600}
@@ -611,11 +544,6 @@ body.privacy-mode #privacy-banner{display:block}
 [data-theme="dark"] .inst-box{background:rgba(255,255,255,0.03)}
 .inst-chev{border:0;background:none;padding:0 4px 0 0;cursor:pointer;color:var(--text-2);font-size:14px;line-height:1;display:inline-block;transition:transform .15s;vertical-align:1px}
 .inst-chev.open{transform:rotate(90deg)}
-.inst-of{color:var(--text-2);font-size:12px}
-.inst-prog,.inst-next{font-size:11px;color:var(--text-2);margin-top:2px;white-space:nowrap}
-.inst-bar{display:inline-block;width:44px;height:4px;border-radius:2px;background:rgba(0,0,0,0.1);margin-right:6px;vertical-align:middle;overflow:hidden}
-.inst-bar>span{display:block;height:100%;background:var(--green)}
-[data-theme="dark"] .inst-bar{background:rgba(255,255,255,0.15)}
 .inst-sub-row>td{padding:4px 12px 12px 34px}
 .inst-sched{border:1px solid var(--card-border);border-radius:10px;overflow-x:auto}
 .inst-sched table{min-width:0}
@@ -623,7 +551,7 @@ body.privacy-mode #privacy-banner{display:block}
 
 .ren-tag{display:inline-block;font-size:9.5px;padding:1px 6px;margin-right:6px;vertical-align:1px}
 /* ── SHOOT WEATHER + CONFETTI ── */ .wx{display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap;margin-top:7px;padding:5px 8px;border-radius:8px;font-size:11px;line-height:1.35;background:rgba(0,0,0,0.04);color:var(--text)}.wx b{font-weight:700}.wx .wx-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:var(--text-2)}.wx-g .wx-dot{background:var(--green)}.wx-y .wx-dot{background:var(--orange)}.wx-r .wx-dot{background:var(--red)}.wx-g{background:rgba(52,199,89,0.11)}.wx-y{background:rgba(255,149,0,0.13)}.wx-r{background:rgba(255,59,48,0.13)}.wx-na{color:var(--text-2)}[data-theme=dark] .wx-na{background:rgba(255,255,255,0.05)}.wx-sub{flex-basis:100%;color:var(--text-2);padding-left:14px}.ren-item .wx{margin-top:5px;padding:3px 7px}#kv-confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3000}
-/* ── SUBSCRIPTIONS v3 ── */ .subx-sec{margin-bottom:22px}.subx-sec-hdr{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:0 0 8px;padding:0 2px}.subx-cnt{font-weight:500;font-size:12px;color:var(--text-2)}.subx-burn{margin-left:auto;font-size:12px;font-weight:600;color:var(--text-2);font-variant-numeric:tabular-nums}.subx-off td{opacity:.62}.subx-off td:last-child{opacity:1}.subx-dim{color:var(--text-2);font-size:11.5px}.subx-desc{font-size:11px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px;padding-left:16px}.subx-next{font-size:10.5px;color:var(--orange);font-weight:600;margin-top:2px}.subx-total{border:0;background:none;padding:2px 4px;margin:-2px -4px;border-radius:6px;font:inherit;font-weight:600;color:var(--text);cursor:pointer;font-variant-numeric:tabular-nums}.subx-total:hover{background:rgba(127,127,127,.12)}.subx-empty{font-size:12px;color:var(--text-2);padding:10px 4px}.subx-drawer{display:flex;flex-direction:column;gap:10px;padding:4px 0 8px}.subx-hist{font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.subx-hist span{color:var(--text-2);font-size:11px}.subx-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.subx-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--text-2)}.subup-hdr{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-2);margin:0 0 6px 2px}.subup{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.subup-chip{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--card-border);border-radius:10px;background:rgba(127,127,127,.05)}.subup-chip b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}.subup-chip span{font-size:11px;color:var(--text-2)}.subup-chip.od{border-color:rgba(255,59,48,.45);background:rgba(255,59,48,.08)}.subup-chip.od span{color:var(--red)}.subup-amt{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-weight:700;font-variant-numeric:tabular-nums;font-size:13px}.subup-amt .btn{font-size:10px;padding:2px 7px}#sub-table table{margin-bottom:0}.subx-tbl{table-layout:fixed;min-width:980px}.subx-tbl td{vertical-align:middle}
+/* ── SUBSCRIPTIONS v3 ── */ .subx-sec{margin-bottom:22px}.subx-sec-hdr{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:0 0 8px;padding:0 2px}.subx-cnt{font-weight:500;font-size:12px;color:var(--text-2)}.subx-burn{margin-left:auto;font-size:12px;font-weight:600;color:var(--text-2);font-variant-numeric:tabular-nums}.subx-off td{opacity:.62}.subx-off td:last-child{opacity:1}.subx-dim{color:var(--text-2);font-size:11.5px}.subx-desc{font-size:11px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px;padding-left:16px}.subx-next{font-size:10.5px;color:var(--orange);font-weight:600;margin-top:2px}.subx-total{border:0;background:none;padding:2px 4px;margin:-2px -4px;border-radius:6px;font:inherit;font-weight:600;color:var(--text);cursor:pointer;font-variant-numeric:tabular-nums}.subx-total:hover{background:rgba(127,127,127,.12)}.subx-empty{font-size:12px;color:var(--text-2);padding:10px 4px}.subx-drawer{display:flex;flex-direction:column;gap:10px;padding:4px 0 8px}.subx-hist{font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.subx-hist span{color:var(--text-2);font-size:11px}.subx-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.subx-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--text-2)}#sub-table table{margin-bottom:0}.subx-tbl{table-layout:fixed;min-width:980px}.subx-tbl td{vertical-align:middle}
 /* ══ KORE V4 THEME + APP SHELL ══════════════════════════════════
    One override layer on top of the legacy styles. Every rule is prefixed
    with html[data-theme] so it out-ranks the older [data-theme=dark] rules.
@@ -649,7 +577,7 @@ html[data-theme="light"]{
   color-scheme:light;
 }
 html[data-theme] body{background:var(--bg);font-family:var(--font);color:var(--text);font-size:14px}
-html[data-theme] .num,html[data-theme] .sum-card .val,html[data-theme] .sum-sub-card .val{font-family:var(--font-d);font-variant-numeric:tabular-nums}
+html[data-theme] .num{font-family:var(--font-d);font-variant-numeric:tabular-nums}
 
 /* ── SHELL: sidebar on desktop ── */
 html[data-theme] .hdr{background:var(--side);border-color:var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -722,15 +650,7 @@ html[data-theme] a{color:var(--accent-text)}
 
 /* ── SURFACES ── */
 html[data-theme] .card{background:var(--surface);border:1px solid var(--line);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:16px}
-html[data-theme] .sum-card{background:var(--surface);border:1px solid var(--line);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:16px}
-html[data-theme] .sum-card .lbl,html[data-theme] .sum-sub-card .lbl{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:500;color:var(--text-2);opacity:1}
-html[data-theme] .sum-card .val{font-size:34px;font-weight:600;letter-spacing:-.02em}
-html[data-theme] .sum-sub-card{background:var(--surface);border:1px solid var(--line);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:14px}
-html[data-theme] .sum-sub-card .val{font-size:17px;font-weight:600}
 html[data-theme] .form-inner{background:var(--surface-2);border:1px solid var(--line)}
-html[data-theme] .kanban-col{background:var(--surface-2);border-color:var(--line)}
-html[data-theme] .job-card{background:var(--surface);border-color:var(--line);box-shadow:none}
-html[data-theme] .dw-ph{background:var(--accent-soft);border-color:var(--accent)}
 
 /* ── CONTROLS ── */
 html[data-theme] input,html[data-theme] select,html[data-theme] textarea,html[data-theme] .date-wrap,html[data-theme] .dr-inputs input{background:var(--surface-2);border:1px solid var(--line-2);color:var(--text);font-family:var(--font)}
@@ -744,15 +664,15 @@ html[data-theme] .isel-status-unpaid{background:rgba(255,107,94,0.12);color:var(
 
 /* Buttons: one accent. Create = accent fill, primary output = solid neutral, secondary = quiet, destructive = soft red */
 html[data-theme] .btn{border-radius:10px;font-family:var(--font);box-shadow:none;transform:none}
-html[data-theme] .btn-g,html[data-theme] .btn-v,html[data-theme] .btn-o{background:var(--accent);color:var(--accent-ink);box-shadow:none}
-html[data-theme] .btn-g:hover,html[data-theme] .btn-v:hover,html[data-theme] .btn-o:hover{background:#FFB46E;transform:none}
+html[data-theme] .btn-g{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+html[data-theme] .btn-g:hover{background:#FFB46E;transform:none}
 html[data-theme] .btn-p{background:var(--text);color:var(--bg);box-shadow:none}
 html[data-theme] .btn-p:hover{background:var(--text);opacity:.88;transform:none}
 html[data-theme] .btn-s{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2)}
 html[data-theme] .btn-s:hover{background:var(--surface-3)}
 html[data-theme] .btn-d{background:rgba(255,107,94,0.14);color:var(--red);border:1px solid rgba(255,107,94,0.3)}
 html[data-theme] .btn-d:hover{background:rgba(255,107,94,0.22)}
-html[data-theme="light"] .btn-g:hover,html[data-theme="light"] .btn-v:hover,html[data-theme="light"] .btn-o:hover{background:#F59A45}
+html[data-theme="light"] .btn-g:hover{background:#F59A45}
 
 /* Filter pills */
 html[data-theme] .fbtn{background:transparent;border:1px solid var(--line-2);color:var(--text-2);font-family:var(--font)}
@@ -806,8 +726,6 @@ html[data-theme] .ren-item,html[data-theme] .link-item{border-color:var(--line)}
 html[data-theme] .ren-amt{color:var(--text)}
 html[data-theme] #privacy-banner{background:rgba(167,139,250,0.14);color:var(--purple);border-color:rgba(167,139,250,0.3);backdrop-filter:none}
 html[data-theme] .editing-row td{background:var(--accent-soft)!important}
-html[data-theme] .row-pending td{background:rgba(245,196,81,0.06)!important}
-html[data-theme] .row-unpaid td{background:rgba(255,107,94,0.06)!important}
 html[data-theme] ::selection{background:rgba(255,162,76,0.3)}
 @media(prefers-reduced-motion:reduce){html[data-theme] *{transition:none!important}}
 
@@ -1028,7 +946,7 @@ html[data-theme] .pv-tbl td{vertical-align:middle;padding-top:11px;padding-botto
 .pv-row td:first-child{box-shadow:inset 3px 0 0 transparent}
 .pv-r-pending td:first-child{box-shadow:inset 3px 0 0 var(--orange)}
 .pv-r-unpaid td:first-child{box-shadow:inset 3px 0 0 var(--red)}
-html[data-theme] .pv-tbl .row-pending td,html[data-theme] .pv-tbl tr.pv-r-pending td{background:transparent!important}
+html[data-theme] .pv-tbl tr.pv-r-pending td{background:transparent!important}
 html[data-theme] .pv-tbl tbody tr:hover td{background:var(--hover)!important}
 html[data-theme] .pv-tbl tfoot td{font-weight:600;color:var(--text-2)}
 html[data-theme] .pv-tbl tfoot td.num{color:var(--text)}
@@ -1164,7 +1082,6 @@ html[data-theme] #cli-name-display{font-family:var(--font-d);font-weight:600}
 .cl-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .cl-stat{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .cl-stat>div:first-child{font-family:var(--font-d);font-size:20px!important;font-weight:600!important;color:var(--text)!important}
-html[data-theme] .cli-ct-row{background:var(--surface-2);border:1px solid var(--line);border-radius:12px}
 /* ── CLIENT DETAIL: contacts + details ── */
 .cl-headline{color:var(--text-2);font-size:13.5px;margin-top:3px}
 .cl-sec-hdr{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px}
@@ -3656,11 +3573,8 @@ async function saveIncome() {
   if(id){const i=list.findIndex(e=>e.id===id);if(i>=0)list[i]=entry}else list.push(entry)
   save(K.inc,list); cancelForm('inc'); renderIncTable(); renderDash(); toast(id?'Job updated!':'Job saved!')
   // Auto-create a Google Calendar event for new jobs only
-  console.log('[Calendar] saveIncome: id=', id, '| token present=', !!gsGetToken())
   if (!id && gsGetToken()) {
-    console.log('[Calendar] Calling gcCreateEvent with:', { date, jobTime, client, desc })
     const evLink = await gcCreateEvent(date, client, desc, jobTime)
-    console.log('[Calendar] gcCreateEvent returned:', evLink)
     if (evLink) {
       const updated = load(K.inc)
       const idx = updated.findIndex(e => e.id === entry.id)
@@ -4627,7 +4541,6 @@ const GC_CAL_API = 'https://www.googleapis.com/calendar/v3'
 // Returns the event's htmlLink (direct URL to view it) or null on failure.
 async function gcCreateEvent(date, title, description, time) {
   const token = gsGetToken()
-  console.log('[Calendar] gcCreateEvent called — token present:', !!token, '| date:', date, '| time:', time||'(all-day)', '| title:', title)
   if (!token) { console.warn('[Calendar] No token — aborting'); return null }
   let startObj, endObj
   if (time) {
@@ -4651,13 +4564,9 @@ async function gcCreateEvent(date, title, description, time) {
     endObj   = { date: d.toISOString().split('T')[0] }
   }
   const body = { summary: title, description: description || '', start: startObj, end: endObj }
-  console.log('[Calendar] POST', `${GC_CAL_API}/calendars/primary/events`)
-  console.log('[Calendar] Request body:', JSON.stringify(body, null, 2))
   const resp = await gsReq(`${GC_CAL_API}/calendars/primary/events`, { method: 'POST', body: JSON.stringify(body) })
-  console.log('[Calendar] Response:', resp ? `status ${resp.status}` : 'null (gsReq returned null)')
   if (!resp) return null
   const respText = await resp.text()
-  console.log('[Calendar] Response body:', respText)
   if (!resp.ok) return null
   try {
     const ev = JSON.parse(respText)
@@ -4690,17 +4599,6 @@ async function gcDeleteEvent(calendarEventId) {
   } catch(_) {}
 }
 
-// Like gsWriteTab but targets a different spreadsheet ID (for backups).
-async function gsWriteTabToSheet(spreadsheetId, tabName, cols, rows) {
-  const base = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}`
-  await gsReq(`${base}/values/${encodeURIComponent(tabName + '!A2:Z')}:clear`, { method:'POST', body:'{}' })
-  const values = [cols, ...rows]
-  const resp = await gsReq(
-    `${base}/values/${encodeURIComponent(tabName + '!A1')}?valueInputOption=RAW`,
-    { method:'PUT', body:JSON.stringify({ range:`${tabName}!A1`, majorDimension:'ROWS', values }) }
-  )
-  return resp?.ok ?? false
-}
 
 // ── BACKUPS ───────────────────────────────────────────────────
 // A backup is a copy of every tab of the live Sheet (read straight from Sheets, so
@@ -5124,9 +5022,6 @@ function gsSignIn() {
     }
   }, 500)
 }
-function gsSilentAuth() {
-  if (_gsTokenClient) _gsTokenClient.requestAccessToken({ prompt: '' })
-}
 function gsSignOut() {
   if (!confirm('Sign out? Your data stays in Google Sheets and loads again the next time you sign in.')) return
   if (_gsToken?.access_token) google.accounts.oauth2.revoke(_gsToken.access_token, () => {})
@@ -5181,10 +5076,6 @@ async function gsFlushDirty() {
 }
 function gsCheckSession() {
   if (_gsSignedIn && !gsGetToken()) showGsSignIn('Your Google session expired. Sign in again to keep saving.')
-}
-function gsUseOffline() {
-  hideGsSignIn()
-  setSyncStatus('offline')
 }
 
 // ── Authenticated fetch ───────────────────────────────────────
@@ -5392,11 +5283,6 @@ function gsRetrySync() {
   gsFlushQueue()
 }
 
-// ── Manual full sync (for import, etc.) ──────────────────────
-function gsSyncAll() {
-  Object.keys(SHEET_SCHEMA).forEach(k => _gsSyncQueue.add(k))
-  gsFlushQueue()
-}
 
 // ── GIS library callbacks ─────────────────────────────────────
 function gsOnLibraryLoad() {
@@ -5522,24 +5408,6 @@ async function gdEnsurePath(pathArr) {
   return parentId
 }
 
-// Upload text/html content to folderId. If existingId set, PATCHes that file; otherwise creates new. Returns fileId or null.
-async function gdUploadFile(name, content, mimeType, folderId, existingId) {
-  const token = gsGetToken(); if(!token) return null
-  const meta = existingId
-    ? JSON.stringify({ name })
-    : JSON.stringify({ name, parents: [folderId] })
-  const boundary = 'kore_boundary_' + Date.now()
-  const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${boundary}\r\nContent-Type: ${mimeType}\r\n\r\n${content}\r\n--${boundary}--`
-  const url = existingId
-    ? `${GD_UPLOAD_API}/files/${existingId}?uploadType=multipart`
-    : `${GD_UPLOAD_API}/files?uploadType=multipart`
-  const resp = await fetch(url, {
-    method: existingId ? 'PATCH' : 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': `multipart/related; boundary="${boundary}"` },
-    body
-  })
-  return resp.ok ? (await resp.json()).id : null
-}
 
 // Load logo-dark.png and logo-light.png from Drive, cache each in localStorage.
 async function gdLoadLogo() {
@@ -5925,7 +5793,6 @@ function processLoops(xml, data) {
     if (trEndSearch === -1) return
     const blockEnd = trEndSearch + 7
     const template = xml.substring(trStart, blockEnd)
-    console.log('[fillDocx] Loop "' + name + '": found row template (' + template.length + ' chars, starts at ' + trStart + ')')
     const cleanTemplate = template.replace(openTag, '').replace(closeTag, '')
     let expanded = ''
     items.forEach(item => {
@@ -5933,7 +5800,6 @@ function processLoops(xml, data) {
       Object.keys(item).forEach(k => { row = row.split('{{' + k + '}}').join(escapeXml(String(item[k]))) })
       expanded += row
     })
-    console.log('[fillDocx] Loop "' + name + '": expanded to ' + items.length + ' rows')
     xml = xml.substring(0, trStart) + expanded + xml.substring(blockEnd)
   })
   return xml
@@ -6148,7 +6014,6 @@ async function invUploadToDrive(content, srcMime, name, dstMime, folderId, token
   combined.set(headerBuf, 0)
   combined.set(contentBuf, headerBuf.length)
   combined.set(footerBuf, headerBuf.length + contentBuf.length)
-  console.log('[upload] Total body size: ' + combined.length + ' bytes (header=' + headerBuf.length + ', content=' + contentBuf.length + ', footer=' + footerBuf.length + ')')
   const resp = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
     method: 'POST',
     headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'multipart/related; boundary=' + boundary },
@@ -6163,7 +6028,6 @@ async function invUploadToDrive(content, srcMime, name, dstMime, folderId, token
 }
 
 async function generateInvoice() {
-  console.log('Generate clicked')
   const btn = document.getElementById('inv-gen-btn')
   const successEl = document.getElementById('inv-success')
   try {
@@ -6199,11 +6063,9 @@ async function generateInvoice() {
       : INV_TEMPLATE_NAME_DEP_UNPAID
 
     // Read lastInvoiceNumber from Sheets Settings tab
-    console.log('Reading from Sheets...')
     const settingsRows = await gsReadTab('Settings')
 
     // Search for template by filename
-    console.log('Searching for template: ' + templateName)
     const searchQ = encodeURIComponent(`name='${templateName}' and trashed=false`)
     const searchResp = await fetch(`https://www.googleapis.com/drive/v3/files?q=${searchQ}&spaces=drive&fields=files(id,name,parents)`, {
       headers: { 'Authorization': `Bearer ${token}` }
@@ -6212,10 +6074,8 @@ async function generateInvoice() {
     const searchData = await searchResp.json()
     if (!searchData.files?.length) throw new Error('Template not found: ' + templateName)
     const templateId = searchData.files[0].id
-    console.log('Found template ID: ' + templateId)
 
     // Fetch template content
-    console.log('Fetching template...')
     const tResp = await fetch(`https://www.googleapis.com/drive/v3/files/${templateId}?alt=media`, {
       headers: { 'Authorization': `Bearer ${token}` }
     })
@@ -6223,7 +6083,6 @@ async function generateInvoice() {
     const tBuf = await tResp.arrayBuffer()
 
     // Get Invoices folder from the template's parent
-    console.log('Resolving folders...')
     const invoicesFolderId = (searchData.files[0].parents||[])[0]||null
 
     // Navigate into "Customer Invoices" subfolder
@@ -6240,7 +6099,6 @@ async function generateInvoice() {
     }
 
     // Fill template — direct XML replacement (no docxtemplater)
-    console.log('Filling template...')
     const zip = new PizZip(tBuf)
     const tplData = {
       INVOICE_NUMBER: invNum,
@@ -6258,11 +6116,9 @@ async function generateInvoice() {
       tplData.showDeposit = true
     }
     fillDocxTemplate(zip, tplData)
-    console.log('Template filled successfully')
     const filledBuf = zip.generate({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })
 
     // Upload filled docx → convert to Google Doc (placed in Invoices folder temporarily)
-    console.log('Uploading to Drive...')
     const baseName = (isTest ? 'TEST - ' : '') + `${client} - ${invNum}`
     const uploaded = await invUploadToDrive(
       filledBuf,
@@ -6273,7 +6129,6 @@ async function generateInvoice() {
     )
 
     // Export as PDF
-    console.log('Exporting PDF...')
     const pdfResp = await fetch(`https://www.googleapis.com/drive/v3/files/${uploaded.id}/export?mimeType=application/pdf`, {
       headers: { 'Authorization': `Bearer ${token}` }
     })
@@ -6303,11 +6158,9 @@ async function generateInvoice() {
     }
 
     // Save PDF to Customer Invoices subfolder
-    console.log('Saving PDF to Drive...')
     await invUploadToDrive(pdfBlob, 'application/pdf', pdfName, 'application/pdf', saveFolderId, token)
 
     // Write lastInvoiceNumber back to Sheets Settings tab
-    console.log('Saving invoice number to Sheets...')
     if (settingsRows) {
       let found = false
       const newRows = settingsRows.map(r => {
@@ -6323,7 +6176,6 @@ async function generateInvoice() {
       })
     }
 
-    console.log('Invoice generated.')
     successEl.textContent = `Invoice ${pdfName} generated and saved to Drive.`
     successEl.style.display = 'block'
     toast('Invoice saved to Drive!', 4000)
@@ -6331,7 +6183,6 @@ async function generateInvoice() {
     // Delete old PDF from Drive if this job had a previous invoice
     if(oldInvoiceNum) {
       try {
-        console.log('Deleting old invoice PDF for:', oldInvoiceNum)
         const oldQ = encodeURIComponent(`name contains '${oldInvoiceNum}' and trashed=false`)
         const oldSearch = await fetch(`https://www.googleapis.com/drive/v3/files?q=${oldQ}&spaces=drive&fields=files(id,name)`, {
           headers: { 'Authorization': `Bearer ${token}` }
@@ -6339,7 +6190,6 @@ async function generateInvoice() {
         if(oldSearch.ok) {
           const oldData = await oldSearch.json()
           for(const f of (oldData.files||[])) {
-            console.log('Deleting old invoice file:', f.name)
             await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}`, {
               method: 'DELETE',
               headers: { 'Authorization': `Bearer ${token}` }
@@ -6347,7 +6197,6 @@ async function generateInvoice() {
           }
         }
       } catch(delErr) {
-        console.log('Could not delete old invoice PDF:', delErr)
       }
     }
 
@@ -6364,9 +6213,6 @@ async function generateInvoice() {
     }
 
   } catch(err) {
-    console.log('Invoice error: ' + String(err))
-    console.log('Invoice error message: ' + err.message)
-    console.log('Invoice error stack: ' + err.stack)
     toast('Invoice error: ' + (err.message || String(err)), 5000)
   } finally {
     if (btn) {
@@ -7292,7 +7138,6 @@ function ldDue(l, t = today()) { return LD_OPEN.includes(l.status) && l.nextFoll
 function ldWeekStart(t = today()) { const d = toDate(t); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return toStr(d) }
 function ldWeekTouches() { const ws = ldWeekStart(); return leadsAll().reduce((n, l) => n + (l.touches || []).filter(x => x.d >= ws && x.t !== 'reply').length, 0) }
 function ldGoal() { return +socialCfg().pitchGoal || 5 }
-function ldWho(l) { return l.company && l.company !== l.name ? `${l.name} · ${l.company}` : l.name }
 function ldClientName(l) { return l.clientName || l.company || l.name }
 
 function leadsAttention(t) {
@@ -7914,75 +7759,7 @@ function invPrevOpenTab() { if (_invPrev) window.open(_invPrev.url, '_blank') }
 function invPrevDrive() { if (_invPrev) window.open(_invPrev.link, '_blank', 'noopener') }
 function previewLinkedInvoice() { const e = load(K.inc).find(x => x.id === _invLinkId); if (e?.invoiceNum) previewInvoice(e.invoiceNum) }
 
-async function downloadLinkedInvoice() {
-  if(!_invLinkId) return
-  const e = load(K.inc).find(e=>e.id===_invLinkId); if(!e||!e.invoiceNum) return
-  const token = gsGetToken()
-  if(!token){ toast('Sign in with Google to access Drive'); return }
-  const statusEl = document.getElementById('inv-link-status')
-  statusEl.textContent = 'Searching Drive…'
-  statusEl.style.color = 'var(--text-2)'
-  try {
-    const q = encodeURIComponent(`name contains '${e.invoiceNum}' and trashed=false`)
-    const resp = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name,mimeType)`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    })
-    if(!resp.ok) throw new Error('Drive search failed')
-    const data = await resp.json()
-    if(!data.files||!data.files.length){
-      statusEl.textContent = 'No invoice found for this number'
-      statusEl.style.color = 'var(--red)'
-      return
-    }
-    const file = data.files[0]
-    statusEl.textContent = `Downloading ${file.name}…`
-    statusEl.style.color = 'var(--text-2)'
-    // Download the file
-    const dlResp = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    })
-    if(!dlResp.ok) throw new Error('Download failed')
-    const blob = await dlResp.blob()
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a'); a.href=url; a.download=file.name; a.click()
-    setTimeout(()=>URL.revokeObjectURL(url), 5000)
-    statusEl.textContent = `Downloaded: ${file.name}`
-    statusEl.style.color = 'var(--green)'
-  } catch(err) {
-    statusEl.textContent = 'Error: ' + (err.message||String(err))
-    statusEl.style.color = 'var(--red)'
-  }
-}
 
-async function autoLinkInvoiceToJob(invNum, clientName) {
-  try {
-    const list = load(K.inc)
-    const norm = s => (s||'').toLowerCase().trim()
-    const matches = list.filter(e => norm(e.client) === norm(clientName) && !e.invoiceNum)
-    if(!matches.length) return // no matching unlinked job — skip silently
-    if(matches.length === 1) {
-      // Single match — auto-link
-      const i = list.findIndex(e=>e.id===matches[0].id)
-      list[i].invoiceNum = invNum
-      save(K.inc, list); renderIncTable()
-      toast(`Invoice ${invNum} linked to job for ${clientName}`, 4000)
-    } else {
-      // Multiple matches — prompt user to pick
-      const opts = matches.map((e,idx) => `${idx+1}. ${fmtDate(e.date)} — ${fmt(e.amount)}${e.desc?' ('+e.desc+')':''}`)
-      const choice = prompt(
-        `Multiple unlinked jobs found for "${clientName}".\nEnter the number of the job to link invoice ${invNum} to:\n\n${opts.join('\n')}`
-      )
-      const idx = parseInt(choice)-1
-      if(isNaN(idx)||idx<0||idx>=matches.length) return
-      const i = list.findIndex(e=>e.id===matches[idx].id)
-      list[i].invoiceNum = invNum
-      save(K.inc, list); renderIncTable()
-      toast(`Invoice ${invNum} linked!`)
-    }
-  } catch(err) {
-    console.log('autoLinkInvoiceToJob error:', err)
-  }
-}
 
 // ── ATTACHMENT MODAL ──────────────────────────────────────────
 let _agrId = null
@@ -8983,27 +8760,6 @@ async function cliConfirmRename(oldName) {
   }
 }
 
-async function downloadInvFromDetail(invNum, btn) {
-  const tok = gsGetToken()
-  if (!tok) { toast('Sign in with Google to access Drive'); return }
-  const prev = btn.innerHTML
-  btn.disabled = true; btn.innerHTML = '…'
-  try {
-    const q = encodeURIComponent(`name contains '${invNum}' and trashed=false`)
-    const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name,mimeType)`, { headers:{Authorization:'Bearer '+tok} })
-    if (!res.ok) throw new Error('Drive search failed')
-    const data = await res.json()
-    if (!data.files?.length) { toast('No invoice found for ' + invNum); return }
-    const file = data.files[0]
-    const dlRes = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, { headers:{Authorization:'Bearer '+tok} })
-    if (!dlRes.ok) throw new Error('Download failed')
-    const blob = await dlRes.blob()
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a'); a.href = url; a.download = file.name; a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 5000)
-  } catch(e) { toast('Download error: ' + (e.message||String(e))) }
-  finally { btn.disabled = false; btn.innerHTML = prev }
-}
 
 // ── SOCIAL ────────────────────────────────────────────────────
 // Front end only. Every network call goes to the user's Cloudflare Worker,
@@ -10475,8 +10231,7 @@ function _subTableDesktop() {
 
 // ── DASHBOARD v4 ──────────────────────────────────────────────
 // Hero net profit, a "Needs attention" inbox built from live data, the
-// revenue/expense chart, a pipeline strip and "Coming up". Replaces the old
-// drag-to-reorder widget grid (_legacyRenderDash, unused).
+// revenue/expense chart, a pipeline strip and "Coming up".
 const DASH_STAGES = ['Booked','Shooting','Editing','Delivered','Invoiced']
 const DASH_RANGE_LBL = { all:'All time', month:'This month', year:'This year', custom:'Custom range' }
 
@@ -10657,7 +10412,7 @@ function renderDash() {
 
 // ── JOBS v4 ───────────────────────────────────────────────────
 // Board (drag between stages, one-tap "next stage") and List views, search,
-// optional paid jobs. Replaces the expand-to-act kanban (_legacyRenderJobsBoard).
+// optional paid jobs.
 const JV_NEXT = { Booked:'Shooting', Shooting:'Editing', Editing:'Delivered', Delivered:'Invoiced' }
 const JV_NEXT_LBL = { Booked:'Start shoot', Shooting:'To editing', Editing:'Delivered', Delivered:'Invoice' }
 ICONS.pin = ICONS.pin || '<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>'
@@ -10793,7 +10548,7 @@ function jvDrop(ev, col) {
 
 // ── INCOME v4 ─────────────────────────────────────────────────
 // Revenue hero + status breakdown (click a status to filter), cleaner table on
-// desktop, cards on phones. Replaces _legacyRenderIncSummary/_legacyRenderIncTable.
+// desktop, cards on phones.
 const IV_ST = [['Paid','paid'],['Pending','pending'],['Unpaid','unpaid'],['Written Off','off']]
 const ivStatus = e => e.status || e.paymentStatus || e.payment_status || 'Paid'
 const ivTravel = e => +(e.travel || e.travelExpenses || e.travel_expenses || 0)
@@ -10918,7 +10673,7 @@ function renderIncTable() {
 
 // ── PURCHASES v4 ──────────────────────────────────────────────
 // Spend hero + category breakdown (tap to filter) + active payment plans,
-// cleaner table on desktop, cards on phones. Replaces _legacyRenderPur*.
+// cleaner table on desktop, cards on phones.
 const PV_CATS = [['Drone Equipment','Drone','drone','cat-d'],['Camera Equipment','Camera','box','cat-c'],['Misc','Misc','briefcase','cat-m']]
 const pvCat = e => e.cat || e.category || 'Misc'
 const pvStore = e => e.store || e.name || ''
@@ -10927,7 +10682,6 @@ function setPurCat(c) {
   FS.pur.cat = FS.pur.cat === c ? 'all' : c
   renderPurTable()
 }
-   // folded into renderPurTable (kept for old callers)
 
 function pvPlans() {
   return loadP(K.pur).filter(p => purIsInstallment(p) && purNextPayment(p))
@@ -11791,7 +11545,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 
 // ── SOCIAL v4 ─────────────────────────────────────────────────
 // Followers hero + 30-day metrics, cleaner reels list (cards on phones),
-// connection info folded into the page subtitle. Replaces _legacyRenderSoc*.
+// connection info folded into the page subtitle.
 function socDeltaPill(cur, prev) {
   if (prev === undefined || prev === null || !isFinite(+prev)) return ''
   const d = (+cur || 0) - (+prev || 0)
@@ -12029,7 +11783,6 @@ function oppOrig(o) { return oppIsFollow(o) && o.followupOf ? fbAll().find(f => 
 function oppReviewList() { return oppAll().filter(oppInReview) }
 function oppFind(id) { return oppAll().find(o => o.id === id) }
 function oppCompany(o) { const c = o.contacts[0] || {}; return c.company || c.organization || c.org || o.title || '' }
-function oppSafeUrl(u) { const x = String(u || '').trim(); return /^https?:\/\//i.test(x) ? x : '' }
 function oppDays(d) { if (!d) return ''; const n = -ldDaysAgo(d); return n === 0 ? 'today' : n > 0 ? `in ${n} day${n !== 1 ? 's' : ''}` : `${-n} day${n !== -1 ? 's' : ''} ago` }
 function oppSort(a, b) {
   const tr = o => ({ A: 0, B: 1, C: 2 })[o.tier] ?? 3, t = today()
@@ -12409,52 +12162,6 @@ async function mailWorker(path, body) {
   return j
 }
 
-// Follow-up: reply draft in the original thread (threadId + In-Reply-To/References), Feedback 'followup-approved'
-async function oppApproveFollow(o) {   // kept for old callers: same as Send reply
-  _opp.open = o.id; return oppApprove('send')
-}
-async function oppApproveFollowOld(o) {
-  const d = oppDraftNow(o), orig = oppOrig(o)
-  if (!oppHtmlText(d.html)) { toast('The draft is empty'); return }
-  const fbx = fbSnapshot(), btn = document.getElementById('opp-approve')
-  _opp.acting = true; oppLockActs('Creating reply draft…')
-  let threadId = o.threadId || orig?.gmailThreadId || '', subject = oppReSubject(d.subject, o), to = d.to, headers = {}, draft, lost = false
-  try {
-    if (threadId) {
-      try {
-        const t = await gm(`/threads/${encodeURIComponent(threadId)}?format=metadata&metadataHeaders=Message-ID&metadataHeaders=References&metadataHeaders=Subject&metadataHeaders=From&metadataHeaders=To`)
-        const ms = (t.messages || []).filter(m => !(m.labelIds || []).includes('DRAFT')).sort((a, b) => +a.internalDate - +b.internalDate)
-        const last = ms[ms.length - 1], first = ms[0]
-        if (last) {
-          const mid = mailHdr(last, 'Message-ID')
-          if (mid) headers = { 'In-Reply-To': mid, References: [mailHdr(last, 'References'), mid].filter(Boolean).join(' ') }
-          const base = String(mailHdr(first, 'Subject') || '').replace(/^\s*((re|fwd?|fw)\s*:\s*)+/i, '').trim(); if (base) subject = 'Re: ' + base
-          if (!to) { const me = await mailMe(), fr = mailHdr(last, 'From'); to = fr && mailAddr(fr) !== me ? fr : mailHdr(last, 'To') }
-        }
-      } catch (e) { console.warn('follow-up thread', e); threadId = ''; lost = true }
-    }
-    const sig = await gmSignature()
-    const html = d.html + (sig ? `<br><div class="gmail_signature">${sig}</div>` : '')
-    const message = { raw: oppMimeHtml({ to, subject, html, headers }) }; if (threadId) message.threadId = threadId
-    draft = await gm('/drafts', { method: 'POST', body: JSON.stringify({ message }) })
-  } catch (e) {
-    _opp.acting = false; oppRenderActs()
-    toast(e.message === 'GMAIL_API_OFF' ? 'The Gmail API is off for this Google project. Open the Inbox tab to turn it on.' : 'Gmail draft failed: ' + (e.message || e), 6000); return
-  }
-  const f = fbNew(o, 'followup-approved', fbx, { channel: 'email', leadId: orig?.leadId || '', followupOf: o.followupOf, gmailDraftId: draft.id || '', gmailThreadId: draft.message?.threadId || threadId, draftSubject: subject })
-  _opp.hidden.add(o.id); _opp.open = null; _opp.acting = false
-  const ed = lsGet(K_OPP_EDITS, {}); delete ed[o.id]; lsSet(K_OPP_EDITS, ed)
-  renderOpps(); oppBadge(); oppDashRefresh()
-  const who = await mailMe()
-  const url = `https://mail.google.com/mail/${who ? '?authuser=' + encodeURIComponent(who) : 'u/0/'}#drafts?compose=${draft.message?.id || ''}`
-  actionToast(lost ? 'Reply draft created (original thread not found, so it is a new email)' : 'Reply draft created in the same thread', 'Open draft in Gmail', () => { window.open(url, '_blank', 'noopener') }, 12000)
-  try { await fbPush(f) } catch (e) { console.warn('feedback append', e) }
-  try { await oppRemoveRow(o) } catch (e) {
-    console.warn('opp remove', e)
-    try { await shUpdateById(OPP_TAB, OPP_COLS, o.rid, { status: 'Approved' }) } catch {}
-    toast("Couldn't remove it from the Opportunities sheet. It stays hidden here.", 5000)
-  }
-}
 
 // "Reach out another way": switch this opportunity's channel (saved to its Opportunities row)
 function oppChSel(o) {
@@ -12755,11 +12462,6 @@ function fbProofValue() {
   if (f.proofSel === 'ids' && (f.proofIds || []).length) return JSON.stringify(f.proofIds)
   if (f.proofSel === 'none') return 'none'
   const t = String(f.proofOther || '').trim(); return t ? 'other: ' + t : ''
-}
-// Readable form of a proofUsed value (Feedback view)
-function fbProofText(v) {
-  const ids = fbProofIds(v); if (ids) return ids.map(id => { const e = load(K.inc).find(x => x.id === id); return e ? fbProofLabel(e) : '(deleted job)' }).join(' + ')
-  return v === 'none' ? 'None fits' : String(v || '').replace(/^other:\s*/i, '')
 }
 function fbSetFit(n) {
   _opp.fb.fit = _opp.fb.fit === n ? 0 : n
