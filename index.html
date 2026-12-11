@@ -2941,7 +2941,7 @@ function showChartTip(e, lbl, r, x) {
   const dot=(c)=>`<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${c};flex-shrink:0"></span>`
   const row=(c,label,val,col)=>`<div style="display:flex;align-items:center;gap:7px;margin-top:4px">${dot(c)}<span style="color:var(--text-2);font-size:12px">${label}</span><span style="margin-left:auto;padding-left:16px;font-size:12px;font-weight:600;color:${col}">${fmt(val)}</span></div>`
   const n=r-x
-  tip.innerHTML=`<div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;font-family:var(--font-m)">${lbl}</div>${row('var(--accent)','Revenue',r,'var(--text)')}${row('var(--chart-exp)','Expenses',x,'var(--text)')}<div style="height:1px;background:var(--line);margin:6px 0 2px"></div>${row('var(--text-2)','Net profit',n,n>=0?'var(--green)':'var(--red)')}`
+  tip.innerHTML=`<div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;font-family:var(--font-m)">${lbl}</div>${row('var(--accent)','Revenue',r,'var(--text)')}${row('var(--chart-exp)','Expenses',x,'var(--text)')}<div style="height:1px;background:var(--line);margin:6px 0 2px"></div>${(()=>{const c=n>=0?'var(--green)':'var(--red)';return `<div style="display:flex;align-items:center;gap:7px;margin-top:4px">${dot(c)}<span style="color:${c};font-size:12px">Net profit</span><span style="margin-left:auto;padding-left:16px;font-size:12px;font-weight:600;color:${c}">${fmt(n)}</span></div>`})()}`
   tip.style.display='block'
   posChartTip(e)
 }
