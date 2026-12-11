@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kore">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root {
   --blue: #007AFF;
@@ -72,7 +72,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sa
 
 /* FILTER BAR */
 .fbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.fbar .lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-2)}
+.fbar .lbl{font-size:12px;font-weight:500;color:var(--text-2)}
 .fbtn{padding:5px 14px;border:1px solid rgba(0,0,0,0.1);background:rgba(255,255,255,0.6);border-radius:20px;cursor:pointer;font-size:12px;font-weight:500;color:var(--text-2);transition:all .2s;font-family:inherit}
 .fbtn.on,.fbtn.active,.fbtn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
 .fbtn.cat-on{background:var(--purple);color:#fff;border-color:var(--purple)}
@@ -95,7 +95,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sa
 /* FORM GRID */
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
 .ff{display:flex;flex-direction:column;gap:4px}
-.ff label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-2)}
+.ff label{font-size:12px;font-weight:500;color:var(--text-2)}
 .ff.wide{grid-column:1/-1}
 input,select,textarea{width:100%;padding:9px 13px;border:1px solid rgba(0,0,0,0.11);border-radius:var(--r-sm);background:rgba(255,255,255,0.75);font-family:inherit;font-size:14px;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s}
 input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,122,255,0.14);background:rgba(255,255,255,0.95)}
@@ -258,7 +258,7 @@ svg{flex-shrink:0}
 .smod-close{background:none;border:none;cursor:pointer;padding:4px 7px;border-radius:8px;color:var(--text-2);font-size:20px;line-height:1;font-family:inherit}
 .smod-close:hover{color:var(--text);background:rgba(0,0,0,0.07)}
 .smod-row{margin-bottom:20px}
-.smod-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-2);margin-bottom:7px}
+.smod-lbl{font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:7px}
 .smod-logo-row{display:flex;align-items:center;gap:12px;padding:12px;background:rgba(0,0,0,0.04);border-radius:12px;margin-bottom:10px}
 .smod-logo-row img{height:44px;width:auto;max-width:80px;border-radius:8px;object-fit:contain}
 .smod-footer{display:flex;gap:8px;margin-top:24px;padding-top:20px;border-top:1px solid var(--card-border)}
@@ -1813,6 +1813,61 @@ a.inc-tag.link{color:var(--accent-text);text-decoration:none}
   /* small tap targets */
   html[data-theme] .dv-menu-btn{min-height:36px;padding-top:6px;padding-bottom:6px}
 }
+/* ══ UNSLOP POLISH (dec 2026) ═════════════════════════════════
+   Last override layer. Sentence-case labels, quiet pills and counts, one accent,
+   FPV-style mono readouts (counts, countdowns, sync time, keycaps, chart axes),
+   no transition:all or hover zoom. Desktop and phone. */
+html[data-theme]{--font-m:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;--ease:cubic-bezier(.22,1,.36,1)}
+/* type: sentence-case labels at normal tracking */
+html[data-theme] .fbar .lbl,html[data-theme] .ff label,html[data-theme] th,html[data-theme] .smod-lbl,html[data-theme] .soc-idea-tag,html[data-theme] .soc-idea-fld .k,
+html[data-theme] .nav-grp,html[data-theme] .mob-grp,html[data-theme] .jv-row-h,html[data-theme] .cl-details label,html[data-theme] .cl-ct-form label,html[data-theme] .il-lbl,
+html[data-theme] .ld-src-tbl th,html[data-theme] .docs-grp-h,html[data-theme] .pv-fbar .lbl,html[data-theme] .er-f>span,html[data-theme] .ld-sec,html[data-theme] .fb-g{
+  text-transform:none;letter-spacing:0;font-weight:500;font-size:12px}
+html[data-theme] .nav-grp{color:var(--text-3)}
+html[data-theme] th{color:var(--text-3)}
+html[data-theme] .fb-reply{font-style:normal}
+/* counts: quiet mono figures instead of orange discs */
+html[data-theme] .nav-cnt{background:none;color:var(--text-2);font-family:var(--font-m);font-size:11px;font-weight:500;min-width:0;height:auto;padding:0;border-radius:0}
+html[data-theme] .tab.on .nav-cnt,html[data-theme] .tab.active .nav-cnt{color:var(--accent-text)}
+/* pills that only restate a number become text; colour keeps its meaning */
+html[data-theme] .dv-pill{background:none;padding:0;border-radius:0;font-weight:500;color:var(--text-2)}
+html[data-theme] .dv-pill-g{color:var(--green)}
+html[data-theme] .dv-pill-r{color:var(--red)}
+html[data-theme] .d-bdg{background:none!important;padding:0;border-radius:0;font-family:var(--font-m);font-size:11.5px;font-weight:500;min-width:0}
+html[data-theme] .d-ok{color:var(--text-2)}
+/* one accent: blue and purple chips go neutral, green/amber/red keep their meaning */
+html[data-theme] .bdg-b,html[data-theme] .bdg-v{background:var(--hover);color:var(--text-2)}
+html[data-theme] .ren-tag{display:inline;background:none;padding:0;margin:0;font-size:inherit;font-weight:400;color:var(--text-3)}
+html[data-theme] .ren-tag::after{content:" · "}
+html[data-theme] .ren-tag-r{color:var(--red)}
+/* mono readouts: keycap, sync time, opportunity countdowns */
+html[data-theme] #qa-btn kbd{font-family:var(--font-m);font-weight:400;font-size:10.5px;opacity:1;color:var(--text-3);border:1px solid var(--line-2);border-radius:4px;padding:1px 5px}
+html[data-theme] .sync-pill,html[data-theme] #sync-pill{font-family:var(--font-m);font-size:11px}
+html[data-theme] .chart-wrap svg text{font-variant-numeric:tabular-nums}
+/* outreach scorecard: one strip of figures, not eight boxes */
+html[data-theme] .osc-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:0;margin-top:8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+html[data-theme] .osc-st{background:none;border:0;border-radius:0;padding:12px 12px 12px 0;gap:4px}
+html[data-theme] .osc-st+.osc-st{border-left:1px solid var(--line);padding-left:12px}
+html[data-theme] .osc-st .dv-mid{font-size:22px}
+html[data-theme] .osc-foot{margin-top:12px}
+@media(max-width:1199px){
+  html[data-theme] .osc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  html[data-theme] .osc-st:nth-child(5){border-left:0;padding-left:0}
+  html[data-theme] .osc-st:nth-child(n+5){border-top:1px solid var(--line)}
+}
+@media(max-width:700px){
+  html[data-theme] .osc-grid{grid-template-columns:1fr 1fr}
+  html[data-theme] .osc-st:nth-child(odd){border-left:0;padding-left:0}
+  html[data-theme] .osc-st:nth-child(n+3){border-top:1px solid var(--line)}
+}
+/* every dashboard row spans the full width (an old rule set align-items:start on tablets/phones) */
+html[data-theme] #dash-widgets{align-items:stretch}
+/* motion: name the properties, no hover zoom */
+html[data-theme] .tab,html[data-theme] .fbtn,html[data-theme] .btn,html[data-theme] .kebab-btn,html[data-theme] .ms-btn,html[data-theme] .theme-toggle,html[data-theme] .settings-btn,
+html[data-theme] #qa-btn,html[data-theme] .jobs-subnav-btn,html[data-theme] .soc-bucket,html[data-theme] .mode-toggle{
+  transition:background-color .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease),opacity .15s var(--ease),transform .15s var(--ease)}
+html[data-theme] .theme-toggle:hover,html[data-theme] .settings-btn:hover,html[data-theme] #qa-btn:hover{transform:none}
+html[data-theme] .btn:active,html[data-theme] .fbtn:active{transform:scale(.98)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.js"></script>
 <script>
@@ -2365,7 +2420,7 @@ a.inc-tag.link{color:var(--accent-text);text-decoration:none}
           <div class="ff"><label>Quote Date</label><div class="date-wrap"><input type="date" id="quote-date"></div></div>
           <div class="ff"><label>Business Name</label><input type="text" id="quote-biz" placeholder="Your business name"></div>
         </div>
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-2);margin-bottom:10px">Shoot Details</div>
+        <div style="font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:10px">Shoot Details</div>
         <div class="fg" style="margin-bottom:16px">
           <div class="ff"><label>Location</label><input type="text" id="quote-location" placeholder="e.g. Bethpage State Park" oninput="_saveQuoteMeta()"></div>
           <div class="ff"><label>Shoot Date</label><div class="date-wrap"><input type="date" id="quote-shoot-date" onchange="_saveQuoteMeta()"></div></div>
@@ -2373,7 +2428,7 @@ a.inc-tag.link{color:var(--accent-text);text-decoration:none}
           <div class="ff"><label>End Time</label><input type="time" id="quote-end" onchange="_saveQuoteMeta()"></div>
         </div>
         <div style="margin-bottom:12px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-2);margin-bottom:10px">Line Items</div>
+          <div style="font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:10px">Line Items</div>
           <div id="quote-items"></div>
           <button class="btn btn-g btn-sm" onclick="quoteAddLine()" style="margin-top:6px">+ Add Line Item</button>
           <button class="btn btn-s btn-sm" onclick="quoteAddLine(true)" style="margin-top:6px">+ Custom One-Off Item</button>
@@ -3044,6 +3099,9 @@ function inRange(ds, from, to) {
 // Net-profit line overlay preference (on by default), persisted across sessions
 let _chartNet = localStorage.getItem('dt_chart_net') !== '0'
 
+// Redraw the chart when its width changes a lot (rotation, window resize)
+let _chartW=0
+window.addEventListener('resize',()=>{clearTimeout(window._chT);window._chT=setTimeout(()=>{const el=document.getElementById('chart');if(el&&el.offsetParent&&Math.abs(el.clientWidth-_chartW)>40)renderChart()},200)})
 function renderChart() {
   const el=document.getElementById('chart')
   if (privacyMode()) {
@@ -3069,23 +3127,29 @@ function renderChart() {
   if(!hasData){el.innerHTML=emptyState('bar-chart','Add income and expenses to see your chart',{label:'+ Add Job',fn:"navTo('income');openForm('inc')"});return}
 
   const net=months.map((_,i)=>rev[i]-exp[i])
-  const W=680,H=280,pad={t:20,r:20,b:50,l:62}
+  // Draw at the container's real width so labels stay legible on phones
+  _chartW=el.clientWidth
+  const W=Math.round(Math.min(900,Math.max(300,el.clientWidth||680))),H=W<480?240:280,pad={t:40,r:8,b:32,l:W<480?44:52}
   const cW=W-pad.l-pad.r, cH=H-pad.t-pad.b
   // Net profit can be negative, so the scale only drops below zero when the line is shown
-  const yMin=_chartNet?Math.min(0,...net):0
-  const yMax=Math.max(...rev,...exp,...(_chartNet?net:[]),1)
-  const span=(yMax-yMin)||1
+  const rawMin=_chartNet?Math.min(0,...net):0
+  const rawMax=Math.max(...rev,...exp,...(_chartNet?net:[]),1)
+  // Round gridlines: 1, 2, 2.5 or 5 x 10^n per step
+  const nice=x=>{const e=Math.pow(10,Math.floor(Math.log10(x))),f=x/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e}
+  const step=nice((rawMax-rawMin)/4||1)
+  const yMin=Math.floor(rawMin/step)*step, yMax=Math.ceil(rawMax/step)*step
+  const span=(yMax-yMin)||1, ticks=Math.round(span/step)
   const Y=v=>pad.t+cH*(1-(v-yMin)/span)
   const zeroY=Y(0)
-  const mW=cW/12, bW=mW*.3
+  const mW=cW/12, bW=Math.min(12,mW*.24)
 
   let grid='',ylab='',bars='',xlab=''
-  for(let i=0;i<=4;i++){
-    const v=yMin+span*i/4, y=Y(v)
+  for(let i=0;i<=ticks;i++){
+    const v=yMin+step*i, y=Y(v)
     grid+=`<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`
     const a=Math.abs(v)
-    const lv=(v<0?'−':'')+(a>=1000?'$'+(a/1000).toFixed(1)+'k':'$'+a.toFixed(0))
-    ylab+=`<text x="${pad.l-5}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--text-2)">${lv}</text>`
+    const lv=(v<0?'−':'')+(a>=1000?'$'+(+(a/1000).toFixed(1))+'k':'$'+a.toFixed(0))
+    ylab+=`<text x="${pad.l-8}" y="${y+4}" text-anchor="end" font-size="10" font-family="var(--font-m)" fill="var(--text-3)">${lv}</text>`
   }
   // Emphasise the zero baseline when the chart dips negative
   const zeroLine=yMin<0?`<line x1="${pad.l}" y1="${zeroY}" x2="${W-pad.r}" y2="${zeroY}" stroke="var(--line-2)" stroke-width="1"/>`:''
@@ -3093,36 +3157,36 @@ function renderChart() {
     const cx=pad.l+i*mW+mW/2
     const rH=Math.max(rev[i]>0?2:0,zeroY-Y(rev[i]))
     const eH=Math.max(exp[i]>0?2:0,zeroY-Y(exp[i]))
-    bars+=`<rect x="${cx-bW-1}" y="${zeroY-rH}" width="${bW}" height="${rH}" rx="3" fill="var(--accent)"/>`
-    bars+=`<rect x="${cx+1}" y="${zeroY-eH}" width="${bW}" height="${eH}" rx="3" fill="var(--chart-exp)"/>`
+    bars+=`<rect x="${cx-bW-1}" y="${zeroY-rH}" width="${bW}" height="${rH}" rx="2" fill="var(--accent)"/>`
+    bars+=`<rect x="${cx+1}" y="${zeroY-eH}" width="${bW}" height="${eH}" rx="2" fill="var(--chart-exp)"/>`
     bars+=`<rect class="chart-col" x="${cx-mW/2+1}" y="${pad.t}" width="${mW-2}" height="${cH}" rx="4" fill="rgba(0,0,0,0)" pointer-events="all" data-lbl="${mo.lbl}" data-rev="${rev[i]}" data-exp="${exp[i]}" style="cursor:default"/>`
-    xlab+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="9" fill="var(--text-2)">${mo.lbl}</text>`
+    if(mW>=34||i%2===(11%2)) xlab+=`<text x="${cx}" y="${H-10}" text-anchor="middle" font-size="9.5" font-family="var(--font-m)" fill="var(--text-3)">${mo.lbl}</text>`
   })
   // Net profit overlay (revenue − expenses), toggled from the legend
   let netLine=''
   if(_chartNet){
     const pts=months.map((_,i)=>`${(pad.l+i*mW+mW/2).toFixed(1)},${Y(net[i]).toFixed(1)}`).join(' ')
-    const dots=months.map((_,i)=>`<circle cx="${(pad.l+i*mW+mW/2).toFixed(1)}" cy="${Y(net[i]).toFixed(1)}" r="2.8" fill="var(--dropdown-bg)" stroke="var(--green)" stroke-width="1.8"/>`).join('')
-    netLine=`<polyline points="${pts}" fill="none" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}`
+    const dots=months.map((_,i)=>`<circle cx="${(pad.l+i*mW+mW/2).toFixed(1)}" cy="${Y(net[i]).toFixed(1)}" r="2.5" fill="var(--surface)" stroke="var(--text-2)" stroke-width="1.5"/>`).join('')
+    netLine=`<polyline points="${pts}" fill="none" stroke="var(--text-2)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}`
   }
   // Legend — the Net Profit entry is clickable
   const legItems=[
     {c:'var(--accent)', t:'Revenue',    w:52, on:true},
     {c:'var(--chart-exp)', t:'Expenses',   w:58, on:true},
-    {c:'var(--green)',          t:'Net Profit', w:62, on:_chartNet, click:true},
+    {c:'var(--text-2)',         t:'Net profit', w:62, on:_chartNet, click:true},
   ]
-  let lx=W-pad.r-legItems.reduce((s,it)=>s+it.w+13,0), leg=''
+  let lx=pad.l, leg=''
   legItems.forEach(it=>{
     leg+=`<g${it.click?' class="chart-leg" style="cursor:pointer"':''} opacity="${it.on?1:0.35}">`
-       + (it.click?`<rect x="${lx-4}" y="${pad.t-5}" width="${it.w+15}" height="18" rx="4" fill="transparent"/>`:'')
-       + `<rect x="${lx}" y="${pad.t-1}" width="9" height="9" rx="2" fill="${it.c}"/>`
-       + `<text x="${lx+13}" y="${pad.t+7}" font-size="11" fill="var(--text-2)">${it.t}</text></g>`
-    lx+=it.w+13
+       + (it.click?`<rect x="${lx-4}" y="2" width="${it.w+15}" height="20" rx="4" fill="transparent"/>`:'')
+       + `<rect x="${lx}" y="8" width="8" height="8" rx="2" fill="${it.c}"/>`
+       + `<text x="${lx+13}" y="16" font-size="11" fill="var(--text-2)">${it.t}</text></g>`
+    lx+=it.w+20
   })
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${grid}${ylab}${bars}${zeroLine}${netLine}${xlab}${leg}<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${pad.t+cH}" stroke="rgba(0,0,0,0.15)" stroke-width="1"/><line x1="${pad.l}" y1="${pad.t+cH}" x2="${W-pad.r}" y2="${pad.t+cH}" stroke="rgba(0,0,0,0.15)" stroke-width="1"/></svg>`
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${grid}${ylab}${bars}${zeroLine}${netLine}${xlab}${leg}</svg>`
   el.querySelectorAll('.chart-col').forEach(r=>{
     r.addEventListener('mouseenter', e=>{
-      r.setAttribute('fill','rgba(0,0,0,0.04)')
+      r.setAttribute('fill','var(--hover)')
       showChartTip(e, r.dataset.lbl, +r.dataset.rev, +r.dataset.exp)
     })
     r.addEventListener('mousemove', posChartTip)
@@ -3243,17 +3307,13 @@ function renderRenewals() {
   el.innerHTML = items.map(item => {
     const cls = item.overdue ? 'd-urg' : item.days <= 3 ? 'd-urg' : item.days <= 10 ? 'd-soon' : 'd-ok'
     const dlbl = item.overdue ? `${Math.abs(item.days)}d late` : item.days === 0 ? 'Today' : item.days === 1 ? 'Tomorrow' : item.days < 365 ? `${item.days}d` : `${Math.round(item.days/30)}mo`
-    const borderColor = item.overdue ? 'var(--red)'
-      : item.type === 'shoot' ? 'var(--blue)'
-      : item.type === 'installment' ? 'var(--purple)' : '#ff9500'
+    const borderColor = item.overdue ? 'var(--red)' : item.type === 'shoot' ? 'var(--accent)' : 'var(--line-2)'
     const amtColor    = item.type === 'shoot' ? 'var(--green)' : 'var(--text)'
-    const tag = item.overdue ? '<span class="ren-tag bdg bdg-r">Overdue</span>'
-      : item.type === 'shoot' ? '<span class="ren-tag bdg bdg-b">Shoot</span>'
-      : item.type === 'installment' ? '<span class="ren-tag bdg bdg-v">Installment</span>'
-      : '<span class="ren-tag bdg bdg-o">Subscription</span>'
+    const tag = item.overdue ? '<span class="ren-tag ren-tag-r">Overdue</span>'
+      : `<span class="ren-tag">${item.type === 'shoot' ? 'Shoot' : item.type === 'installment' ? 'Installment' : 'Subscription'}</span>`
     const calIcon = item.calLink ? `<a href="${esc(item.calLink)}" target="_blank" title="View in Calendar" style="color:var(--blue);margin-left:5px;vertical-align:middle">${icon('calendar',11)}</a>` : ''
     const timeStr = item.jobTime ? ' · ' + fmtTime(item.jobTime) : ''
-    return `<div class="ren-item" style="border-left:3px solid ${borderColor};padding-left:10px"><div><div class="ren-name">${esc(item.title)}${calIcon}</div><div class="ren-when">${tag}${fmtDate(item.date)}${timeStr} · ${item.sub}</div>${item.wxJob ? wxSlot(item.wxJob, true) : ''}</div><div style="display:flex;align-items:center;gap:8px"><span class="ren-amt" style="color:${amtColor}">${fmt(item.amount)}</span><span class="d-bdg ${cls}">${dlbl}</span></div></div>`
+    return `<div class="ren-item" style="border-left:2px solid ${borderColor};padding-left:12px"><div><div class="ren-name">${esc(item.title)}${calIcon}</div><div class="ren-when">${tag}${fmtDate(item.date)}${timeStr} · ${item.sub}</div>${item.wxJob ? wxSlot(item.wxJob, true) : ''}</div><div style="display:flex;align-items:center;gap:8px"><span class="ren-amt" style="color:${amtColor}">${fmt(item.amount)}</span><span class="d-bdg ${cls}">${dlbl}</span></div></div>`
   }).join(''); wxHydrate(el)
 }
 
@@ -3364,20 +3424,20 @@ function renderTaxes() {
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px">
         <div style="padding:16px;background:rgba(52,199,89,0.1);border-radius:14px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-2);margin-bottom:8px;display:flex;align-items:center;gap:4px">${icon('dollar',12)} Revenue</div>
+          <div style="font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:8px;display:flex;align-items:center;gap:4px">${icon('dollar',12)} Revenue</div>
           <div style="font-size:24px;font-weight:700;color:var(--green)">${fmt(rev)}</div>
         </div>
         <div style="padding:16px;background:rgba(255,59,48,0.1);border-radius:14px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-2);margin-bottom:8px;display:flex;align-items:center;gap:4px">${icon('upload',12)} Expenses</div>
+          <div style="font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:8px;display:flex;align-items:center;gap:4px">${icon('upload',12)} Expenses</div>
           <div style="font-size:24px;font-weight:700;color:var(--red)">${fmt(exp)}</div>
           <div style="font-size:11px;color:var(--text-2);margin-top:6px;line-height:1.5">${fmt(purAmt)} purchases<br>${fmt(subAmt)} subscriptions<br>${fmt(trav)} travel</div>
         </div>
         <div style="padding:16px;background:rgba(${net>=0?'52,199,89':'255,59,48'},0.1);border-radius:14px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-2);margin-bottom:8px;display:flex;align-items:center;gap:4px">${icon('trending-up',12)} Net Profit</div>
+          <div style="font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:8px;display:flex;align-items:center;gap:4px">${icon('trending-up',12)} Net Profit</div>
           <div style="font-size:24px;font-weight:700;color:var(--${net>=0?'green':'red'})">${fmt(net)}</div>
         </div>
         <div style="padding:16px;background:rgba(0,122,255,0.07);border-radius:14px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-2);margin-bottom:8px;display:flex;align-items:center;gap:4px">${icon('document',12)} Tax Note</div>
+          <div style="font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:8px;display:flex;align-items:center;gap:4px">${icon('document',12)} Tax Note</div>
           <div style="font-size:12px;color:var(--text-2);line-height:1.5">Net profit may be subject to self-employment tax. Consult your accountant for deductions.</div>
         </div>
       </div>
@@ -3551,7 +3611,7 @@ function incJobReset(e) { const b = document.getElementById('inc-job-box'); if (
 function incTagChips(e) {
   const tags = incTagsParse(e.workTags)
   if (!tags.length && !e.useAsProof) return ''
-  return `<div class="inc-tags">${e.useAsProof ? `<span class="inc-tag proof" title="${esc(e.proofLine || 'Used as proof')}">★ Proof</span>` : ''}${tags.map(t => `<span class="inc-tag">${esc(t)}</span>`).join('')}${e.proofLink ? `<a class="inc-tag link" href="${esc(e.proofLink)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">link ↗</a>` : ''}</div>`
+  return `<div class="inc-tags">${e.useAsProof ? `<span class="inc-tag proof" title="${esc(e.proofLine || 'Used as proof')}">${icon('star', 11)} Proof</span>` : ''}${tags.map(t => `<span class="inc-tag">${esc(t)}</span>`).join('')}${e.proofLink ? `<a class="inc-tag link" href="${esc(e.proofLink)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">link ↗</a>` : ''}</div>`
 }
 async function saveIncome() {
   const id=document.getElementById('inc-edit-id').value
@@ -3720,7 +3780,7 @@ function _renderQuoteClientItems(filter) {
   const itemsEl=wrap.querySelector('.ms-items')
   const q=filter.trim().toLowerCase()
   const filtered=_quoteClientNames.filter(n=>!q||n.toLowerCase().includes(q))
-  const clearRow=current&&!q?`<div class="ms-item" onclick="selectQuoteClient('')" style="cursor:pointer;color:var(--text-2);font-style:italic">— clear —</div>`:''
+  const clearRow=current&&!q?`<div class="ms-item" onclick="selectQuoteClient('')" style="cursor:pointer;color:var(--text-2)">Clear selection</div>`:''
   const matchRows=filtered.map(n=>`<div class="ms-item${n===current?' ms-item-sel':''}" onclick="selectQuoteClient('${esc(n)}')" style="cursor:pointer">${esc(n)}</div>`).join('')
   const exactMatch=_quoteClientNames.some(n=>n.toLowerCase()===filter.trim().toLowerCase())
   const addRow=filter.trim()&&!exactMatch?`<div class="ms-item" onclick="selectQuoteClient('${esc(filter.trim())}')" style="cursor:pointer;color:var(--blue)">Use "<strong>${esc(filter.trim())}</strong>"</div>`:''
@@ -3787,7 +3847,7 @@ function _renderJobClientItems(filter) {
   const current = document.getElementById('job-client').value
   const q = filter.trim().toLowerCase()
   const filtered = (window._jobClientNames||[]).filter(n => !q || n.toLowerCase().includes(q))
-  const clearRow = current && !q ? `<div class="ms-item" onclick="selectJobClient('')" style="cursor:pointer;color:var(--text-2);font-style:italic">— clear —</div>` : ''
+  const clearRow = current && !q ? `<div class="ms-item" onclick="selectJobClient('')" style="cursor:pointer;color:var(--text-2)">Clear selection</div>` : ''
   const matchRows = filtered.map(n => `<div class="ms-item${n===current?' ms-item-sel':''}" onclick="selectJobClient('${esc(n)}')" style="cursor:pointer">${esc(n)}</div>`).join('')
   const exactMatch = filtered.some(n=>n.toLowerCase()===q)
   const addRow = filter.trim() && !exactMatch ? `<div class="ms-item" onclick="selectJobClient('${esc(filter.trim())}')" style="cursor:pointer;color:var(--blue)">Use "<strong>${esc(filter.trim())}</strong>"</div>` : ''
@@ -3810,7 +3870,7 @@ function _renderAgrClientItems(filter) {
   const itemsEl = wrap.querySelector('.ms-items')
   const q = filter.trim().toLowerCase()
   const filtered = _agrClientNames.filter(n => !q || n.toLowerCase().includes(q))
-  const clearRow = current && !q ? `<div class="ms-item" onclick="selectAgrClient('')" style="cursor:pointer;color:var(--text-2);font-style:italic">— clear —</div>` : ''
+  const clearRow = current && !q ? `<div class="ms-item" onclick="selectAgrClient('')" style="cursor:pointer;color:var(--text-2)">Clear selection</div>` : ''
   const matchRows = filtered.map(n => `<div class="ms-item${n===current?' ms-item-sel':''}" onclick="selectAgrClient('${esc(n)}')" style="cursor:pointer">${esc(n)}</div>`).join('')
   const exactMatch = _agrClientNames.some(n => n.toLowerCase() === filter.trim().toLowerCase())
   const addRow = filter.trim() && !exactMatch ? `<div class="ms-item" onclick="selectAgrClient('${esc(filter.trim())}')" style="cursor:pointer;color:var(--blue)">Use "<strong>${esc(filter.trim())}</strong>"</div>` : ''
@@ -3836,7 +3896,7 @@ function _renderInvClientItems(filter) {
   const itemsEl=wrap.querySelector('.ms-items')
   const q=filter.trim().toLowerCase()
   const filtered=_invClientNames.filter(n=>!q||n.toLowerCase().includes(q))
-  const clearRow=current&&!q?`<div class="ms-item" onclick="selectInvClient('')" style="cursor:pointer;color:var(--text-2);font-style:italic">— clear —</div>`:''
+  const clearRow=current&&!q?`<div class="ms-item" onclick="selectInvClient('')" style="cursor:pointer;color:var(--text-2)">Clear selection</div>`:''
   const matchRows=filtered.map(n=>`<div class="ms-item${n===current?' ms-item-sel':''}" onclick="selectInvClient('${esc(n)}')" style="cursor:pointer">${esc(n)}</div>`).join('')
   const exactMatch=_invClientNames.some(n=>n.toLowerCase()===filter.trim().toLowerCase())
   const addRow=filter.trim()&&!exactMatch?`<div class="ms-item" onclick="selectInvClient('${esc(filter.trim())}')" style="cursor:pointer;color:var(--blue)">Use "<strong>${esc(filter.trim())}</strong>"</div>`:''
@@ -5879,7 +5939,7 @@ function invSelectJob(id) {
   // Show warning if job already has an invoice linked
   const warnEl = document.getElementById('inv-job-replace-warn')
   if(e.invoiceNum) {
-    warnEl.textContent = `⚠ This job already has invoice ${e.invoiceNum} linked. Generating will replace it and delete the existing PDF from Google Drive.`
+    warnEl.textContent = `This job already has invoice ${e.invoiceNum} linked. Generating will replace it and delete the existing PDF from Google Drive.`
     warnEl.style.display = 'block'
   } else {
     warnEl.style.display = 'none'
@@ -7392,7 +7452,7 @@ function ldDraftParts(d) {
   return { subject: x.slice(0, m.index).replace(/^subject\s*:\s*/i, '').trim(), body: x.slice(m.index).trim() }
 }
 // Templates offered for a lead: its AI draft first (when it has one), then the saved templates
-function tplListFor(l) { return l?.draft ? [{ id: '__draft', name: '✦ Use AI draft', ...ldDraftParts(l.draft), ai: true }, ...tplAll()] : tplAll() }
+function tplListFor(l) { return l?.draft ? [{ id: '__draft', name: 'Use AI draft', ...ldDraftParts(l.draft), ai: true }, ...tplAll()] : tplAll() }
 function leadMsg(id) { tplOpen(id) }
 function tplOpen(leadId) {
   _tplLead = leadId || null
@@ -7964,7 +8024,7 @@ async function agrUploadToDrive() {
     const result = await invUploadToDrive(new Uint8Array(buf), 'application/pdf', _agrUploadFile.name, 'application/pdf', folderId, token)
     if(!result || !result.id) throw new Error('Upload returned no file ID')
     _agrUploadedFileId = result.id
-    statusEl.textContent = '✓ Uploaded: ' + _agrUploadFile.name
+    statusEl.textContent = 'Uploaded: ' + _agrUploadFile.name
     statusEl.style.color = 'var(--green)'
     document.getElementById('agr-link-section').style.display = 'block'
     document.getElementById('agr-save-link-btn').disabled = false
@@ -8534,7 +8594,7 @@ function cliRenderContacts() {
         </div>
       </div>
       <div class="cl-ct-btns">
-        ${ct.primary || ct.vendor ? '' : `<button class="cl-ct-ib" title="Make primary" onclick="cliCtPrimary(${i})" type="button">☆</button>`}
+        ${ct.primary || ct.vendor ? '' : `<button class="cl-ct-ib" title="Make primary" onclick="cliCtPrimary(${i})" type="button">${icon('star', 14)}</button>`}
         <button class="cl-ct-ib" title="Edit" onclick="cliCtEditStart(${i})" type="button">${icon('pencil', 14)}</button>
         <button class="cl-ct-ib cl-ct-del" title="Remove" onclick="cliCtRemove(${i})" type="button">${icon('trash', 14)}</button>
       </div>
@@ -10317,10 +10377,9 @@ function renderDash() {
   const active = jobs.filter(j => DASH_STAGES.includes(jobStage(j)))
   const pipeAmt = privacyMode() ? 0 : active.reduce((s, j) => s + (+j.amount || 0), 0)
 
-  // Greeting
-  const h = new Date().getHours()
+  // Page title (the date sits above it)
   const g = document.getElementById('dash-greet')
-  if (g) g.textContent = h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
+  if (g) g.textContent = 'Dashboard'
   const dl = document.getElementById('dash-date')
   if (dl) dl.textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
 
@@ -12755,12 +12814,12 @@ function fbStatsHtml() {
     </div>
 
     <div class="inv-number-pill">
-      <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-2)">Invoice #</span>
+      <span style="font-size:12px;font-weight:500;color:var(--text-2)">Invoice #</span>
       <span id="inv-number-preview" style="font-size:17px;font-weight:700;color:var(--blue);letter-spacing:-.4px">—</span>
     </div>
 
     <div style="margin-bottom:16px;position:relative" id="inv-job-picker">
-      <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-2);display:block;margin-bottom:6px">Link to Job <span style="font-weight:400;text-transform:none;letter-spacing:0">— optional</span></label>
+      <label style="font-size:12px;font-weight:500;color:var(--text-2);display:block;margin-bottom:6px">Link to Job <span style="font-weight:400;text-transform:none;letter-spacing:0">— optional</span></label>
       <input type="text" id="inv-job-search" class="isel" style="width:100%;box-sizing:border-box" placeholder="Search by client or description…" oninput="invFilterJobSelect(this.value)" onfocus="invFilterJobSelect(this.value)" onblur="setTimeout(()=>{const d=document.getElementById('inv-job-dropdown');if(d)d.style.display='none'},160)" autocomplete="off">
       <div id="inv-job-dropdown" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:300;border:1px solid var(--card-border,rgba(0,0,0,0.12));border-radius:8px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,0.25);max-height:200px;overflow-y:auto"></div>
       <input type="hidden" id="inv-job-id" value="">
@@ -12790,7 +12849,7 @@ function fbStatsHtml() {
     </div>
 
     <div style="margin-bottom:6px">
-      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-2);margin-bottom:10px">Line Items</div>
+      <div style="font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:10px">Line Items</div>
       <div id="inv-items"></div>
       <button class="btn btn-s btn-sm" onclick="invAddLineItem()" type="button" style="margin-top:4px">+ Add Line Item</button>
     </div>
