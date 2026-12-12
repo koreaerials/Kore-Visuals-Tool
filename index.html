@@ -1868,6 +1868,60 @@ html[data-theme] #qa-btn,html[data-theme] .jobs-subnav-btn,html[data-theme] .soc
   transition:background-color .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease),opacity .15s var(--ease),transform .15s var(--ease)}
 html[data-theme] .theme-toggle:hover,html[data-theme] .settings-btn:hover,html[data-theme] #qa-btn:hover{transform:none}
 html[data-theme] .btn:active,html[data-theme] .fbtn:active{transform:scale(.98)}
+/* ══ REVIEW MODE (opportunities deck) ══ */
+html.odk-open,html.odk-open body{overflow:hidden}
+html[data-theme] #toast{z-index:3000}
+html[data-theme] .odk{position:fixed;inset:0;z-index:950;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
+html[data-theme] .odk-top{width:100%;max-width:520px;display:flex;align-items:center;gap:12px;height:40px;flex:0 0 auto}
+html[data-theme] .odk-x{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--text-2);background:none;border:1px solid var(--line);cursor:pointer}
+html[data-theme] .odk-x:hover{background:var(--hover);color:var(--text)}
+html[data-theme] .odk-prog{font-size:14px;color:var(--text-2)}
+html[data-theme] .odk-prog .num{color:var(--text);font-weight:600}
+html[data-theme] .odk-streak{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-family:var(--font-m);font-size:12px;color:var(--accent-text)}
+html[data-theme] .odk-streak-i{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-m);font-size:11.5px;color:var(--accent-text)}
+html[data-theme] .opc-go .odk-streak-i{margin-right:12px}
+html[data-theme] .odk-stage{position:relative;width:100%;max-width:520px;flex:1 1 auto;min-height:0;max-height:680px;margin:12px 0}
+html[data-theme] .odk{justify-content:center}
+html[data-theme] .odk-top{position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:calc(100% - 32px)}
+html[data-theme] .odk-stage{margin-top:64px}
+html[data-theme] .odk-card{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line-2);border-radius:20px;overflow:hidden;touch-action:none;cursor:grab;box-shadow:0 12px 32px rgba(0,0,0,.28);will-change:transform}
+html[data-theme] .odk-card:active{cursor:grabbing}
+html[data-theme] .odk-next{transform:scale(.95) translateY(12px);opacity:.6;pointer-events:none;box-shadow:none}
+html[data-theme] .odk-img{flex:0 0 38%;min-height:120px;background:var(--surface-2,var(--hover));overflow:hidden}
+html[data-theme] .odk-img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+html[data-theme] .odk-img.none{flex-basis:12px;min-height:0;background:var(--accent);opacity:.85}
+html[data-theme] .odk-b{flex:1 1 auto;min-height:0;overflow:hidden;padding:20px;display:flex;flex-direction:column;gap:10px}
+html[data-theme] .odk-b .ld-name{font-size:19px;font-weight:600;line-height:1.3;white-space:normal}
+html[data-theme] .odk-b .ld-top{align-items:flex-start}
+html[data-theme] .odk-who{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2)}
+html[data-theme] .odk-why{font-size:14px;line-height:1.5;color:var(--text);display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+html[data-theme] .odk-sum{font-size:13px;line-height:1.5;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden}
+html[data-theme] .odk-more{margin-top:auto;font-size:12px;color:var(--text-3)}
+html[data-theme] .odk-stamp{position:absolute;top:24px;padding:6px 14px;border:2px solid;border-radius:10px;font-size:18px;font-weight:600;opacity:0;pointer-events:none;background:var(--surface);z-index:2}
+html[data-theme] .odk-st-yes{left:24px;color:var(--green);transform:rotate(-8deg)}
+html[data-theme] .odk-st-no{right:24px;color:var(--red);transform:rotate(8deg)}
+html[data-theme] .odk-st-later{left:50%;transform:translateX(-50%);color:var(--text-2)}
+html[data-theme] .odk-acts{display:flex;justify-content:center;gap:20px;flex:0 0 auto}
+html[data-theme] .odk-btn{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;cursor:pointer;color:var(--text-2);font-size:12px;font-family:inherit}
+html[data-theme] .odk-btn svg{box-sizing:content-box;padding:16px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);transition:background-color .15s,border-color .15s,transform .15s}
+html[data-theme] .odk-btn:active svg{transform:scale(.94)}
+html[data-theme] .odk-no svg{color:var(--red)}
+html[data-theme] .odk-yes svg{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+html[data-theme] .odk-later svg{padding:12px;margin-top:4px}
+html[data-theme] .odk-btn:hover svg{border-color:var(--text-3)}
+html[data-theme] .odk-hint{margin-top:10px;font-size:11px;color:var(--text-3);display:flex;gap:6px;align-items:center}
+html[data-theme] .odk-hint kbd{font-family:var(--font-m);font-size:10.5px;border:1px solid var(--line-2);border-radius:4px;padding:1px 5px;color:var(--text-2)}
+@media(max-width:899px),(hover:none){html[data-theme] .odk-hint{display:none}}
+html[data-theme] .odk-sheet{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:calc(100% - 32px);max-width:520px;background:var(--surface-2,var(--surface));border:1px solid var(--line-2);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 16px 40px rgba(0,0,0,.4);z-index:5}
+html[data-theme] .odk-sh-h{font-size:16px;font-weight:600;margin-bottom:4px}
+html[data-theme] .odk-sh-a{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+html[data-theme] .odk-sh-a .btn{min-width:96px}
+html[data-theme] .odk-rej-go{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
+html[data-theme] .odk-done{margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text-2);max-width:340px}
+html[data-theme] .odk-done svg{color:var(--green)}
+html[data-theme] .odk-done h3{font-size:20px;font-weight:600;color:var(--text);margin:4px 0 0}
+html[data-theme] .odk-done p{margin:0 0 12px;line-height:1.5}
+html[data-theme] .odk-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin-bottom:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:13px;color:var(--text-2)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.js"></script>
 <script>
@@ -2136,7 +2190,7 @@ html[data-theme] .btn:active,html[data-theme] .fbtn:active{transform:scale(.98)}
   <!-- OPPORTUNITIES (outreach engine review inbox) -->
   <section class="panel" id="panel-opps">
     <div class="pv-hdr"><div><h2>Opportunities</h2><p id="opp-sub">Found by the outreach engine</p></div>
-      <div class="gr-hdr-btns"><button class="btn btn-s" onclick="oppPull(true);fbCheckSent(true)">Check for new</button></div></div>
+      <div class="gr-hdr-btns"><button class="btn btn-s" onclick="oppPull(true);fbCheckSent(true)">Check for new</button><button class="btn btn-p" id="opp-deck-btn" onclick="deckOpen()">Review mode</button></div></div>
     <div class="ld-bar">
       <div class="ld-seg" id="opp-seg">
         <button class="ld-seg-btn on" data-v="review" onclick="oppView('review')">Review</button>
@@ -11939,10 +11993,13 @@ function renderOpps() {
   const list = oppReviewList().sort(oppSort), sched = oppSchedList()
   const sc = document.getElementById('opp-sched-cnt'); if (sc) sc.textContent = sched.length || ''
   const sub = document.getElementById('opp-sub')
-  if (sub) sub.innerHTML = list.length || sched.length ? `<b>${list.length}</b> to review${list.filter(o => o.tier === 'A').length ? ` · <span style="color:var(--green)">${list.filter(o => o.tier === 'A').length} Tier A</span>` : ''}${sched.length ? ` · ${sched.length} scheduled` : ''}` : 'Found by the outreach engine. Approve to draft the email, reject to teach it.'
+  oppNoteEmpty()
+  const dbtn = document.getElementById('opp-deck-btn'); if (dbtn) dbtn.style.display = list.length ? '' : 'none'
+  if (_opp.deck) { if (_opp.open || _opp.view !== 'review') deckHide(); else deckShow() }
+  if (sub) sub.innerHTML = (list.length || sched.length ? `<b>${list.length}</b> to review${list.filter(o => o.tier === 'A').length ? ` · <span style="color:var(--green)">${list.filter(o => o.tier === 'A').length} Tier A</span>` : ''}${sched.length ? ` · ${sched.length} scheduled` : ''}` : 'Found by the outreach engine. Approve to draft the email, reject to teach it.') + ` · <span class="odk-streak-i">${icon('zap', 12)} ${oppStreakTxt(oppStreak(), true)}</span>`
   document.getElementById('opp-seg')?.closest('.ld-bar')?.style.setProperty('display', _opp.open ? 'none' : '')
   if (_opp.view === 'feedback') { body.innerHTML = fbStatsHtml(); return }
-  if (_opp.open) { const o = oppFind(_opp.open); if (o && oppOpenable(o)) { body.innerHTML = oppDetailHtml(o); oppAfterDetail(o); return } _opp.open = null }
+  if (_opp.open) { const o = oppFind(_opp.open); if (o && oppOpenable(o)) { body.innerHTML = (_opp.deck ? `<div class="odk-bar"><span>Review mode · <span class="num">${deckList().length}</span> left</span><button class="btn btn-s" onclick="oppBack()">Back to cards</button></div>` : '') + oppDetailHtml(o); oppAfterDetail(o); return } _opp.open = null }
   if (_opp.list === null) { body.innerHTML = `<div class="ld-note">${gsGetToken() ? 'Loading opportunities…' : 'Sign in to Google to load opportunities.'}</div>`; return }
   const err = _opp.err ? `<div class="ld-note" style="color:var(--orange)">Couldn't refresh: ${esc(_opp.err)}. Showing the last list loaded.</div>` : ''
   if (_opp.view === 'scheduled') {
@@ -11971,7 +12028,7 @@ function oppKindChips(o) {
     + (!o.sendOn ? '' : oppScheduled(o) ? `<span class="bdg bdg-b opp-sends">${icon('calendar', 11)} Sends ${oppShort(o.sendOn)}</span>` : o.sendOn === today() ? '<span class="bdg bdg-o">Due today</span>' : `<span class="bdg bdg-o">Due since ${oppShort(o.sendOn)}</span>`)
 }
 function oppOpen(id) { const pf = oppPending(id), o = oppFind(id); _opp.schedOpen = false; _opp.open = id; _opp.rejOpen = false; _opp.rejReason = ''; _opp.fb = pf ? { fit: +pf.fitScore || 0, reasons: new Set(pf.reasons || []), note: pf.note || '', proof: pf.proofUsed ?? o?.proof ?? '' } : { fit: 0, reasons: new Set(), note: '', proof: o?.proof || '' }; delete _opp.fb.proofSel; renderOpps(); document.getElementById('panel-opps')?.scrollIntoView({ block: 'start' }); window.scrollTo(0, 0) }
-function oppBack() { _opp.open = null; renderOpps() }
+function oppBack() { _opp.open = null; renderOpps() }   // in Review mode renderOpps brings the cards back
 const oppTxt = s => esc(String(s || '').trim()).replace(/\n/g, '<br>')
 function oppSec(title, html, cls) { return html ? `<div class="opp-sec${cls ? ' ' + cls : ''}"><div class="ld-sec">${title}</div><div class="opp-sec-b">${html}</div></div>` : '' }
 function oppDetailHtml(o) {
@@ -12342,12 +12399,194 @@ function oppsCardHtml(noPull) {
   if (!noPull) oppPull()
   setTimeout(oppBadge, 0)
   const xs = oppReviewList(), n = xs.length, a = xs.filter(o => o.tier === 'A').length
-  return `<section class="card opc-card${n ? ' has' : ''}" id="opp-dash-card"><button class="opc-btn" onclick="navTo('opps')">
+  return `<section class="card opc-card${n ? ' has' : ''}" id="opp-dash-card"><button class="opc-btn" onclick="${n ? 'deckOpen()' : "navTo('opps')"}">
     <span class="opc-ico">${icon('zap', 18)}</span>
     <span class="opc-t"><span class="opc-h">Opportunities to review: <b class="num">${_opp.list === null ? '·' : n}</b></span><span class="dv-tiny">${n ? `${a ? `${a} Tier A · ` : ''}approve to draft the email, reject to teach the engine` : 'All caught up. The engine runs Mon, Wed and Fri.'}</span></span>
-    <span class="opc-go">Review →</span></button></section>`
+    <span class="opc-go"><span class="odk-streak-i">${icon('zap', 12)} ${oppStreakTxt(oppStreak())}</span>${n ? 'Review →' : ''}</span></button></section>`
 }
 
+
+// ── REVIEW MODE + STREAK ─────────────────────────────────────
+// Review mode: one opportunity at a time, full screen. Swipe (or ← ↑ →, or the buttons):
+//   right = approve: opens the full detail at the draft (fit stars, channel, Send now / Schedule / Draft)
+//   left  = reject: quick sheet (fit stars unless follow-up, optional reason), same 6s Undo as the detail
+//   up    = later: moves it to the back of the deck for today
+// Approve/reject run the normal oppApprove/oppReject flow; when the detail closes the deck comes back.
+// Streak: consecutive days with at least one decision (Feedback rows, so it follows you across devices).
+// A day with nothing to review (logged in dt_opp_empty when the app saw an empty queue) doesn't break it.
+const K_OPP_EMPTY = 'dt_opp_empty', K_OPP_LATER = 'dt_opp_later'
+const _deck = { rej: false, fit: 0, reason: '' }
+function oppNoteEmpty() {
+  if (_opp.list === null || _opp.err || _opp.busy || oppReviewList().length) return
+  const t = today(), xs = lsGet(K_OPP_EMPTY, [])
+  if (!xs.includes(t)) lsSet(K_OPP_EMPTY, [...xs, t].slice(-400))
+}
+function oppDecisionDays() {
+  const s = new Set()
+  for (const f of fbAll()) if (f.decision && f.decision !== 'pending' && f.createdAt) { const d = new Date(f.createdAt); if (!isNaN(d)) s.add(toStr(d)) }
+  for (const p of lsGet(K_OPP_PENDING, [])) if (p.at) s.add(toStr(new Date(p.at)))
+  return s
+}
+function oppStreak() {
+  const days = oppDecisionDays(), t = today()
+  if (!days.size) return { n: 0, today: false, best: 0 }
+  const empty = new Set(lsGet(K_OPP_EMPTY, [])), first = [...days].sort()[0]
+  // current run, counted back from today (or yesterday while today is still open)
+  const done = days.has(t), d = toDate(t); if (!done) d.setDate(d.getDate() - 1)
+  let n = 0
+  for (let i = 0; i < 1000; i++) { const k = toStr(d); if (k < first) break; if (days.has(k)) n++; else if (!empty.has(k)) break; d.setDate(d.getDate() - 1) }
+  // best run ever
+  let best = 0, run = 0
+  for (const x = toDate(first); toStr(x) <= t; x.setDate(x.getDate() + 1)) {
+    const k = toStr(x)
+    if (days.has(k)) { run++; best = Math.max(best, run) } else if (!empty.has(k) && k !== t) run = 0
+  }
+  return { n, today: done, best: Math.max(best, n) }
+}
+function oppStreakTxt(st, long) {
+  if (!st.n) return 'Review 1 today to start a streak'
+  return `${st.n}-day streak${st.today ? '' : ' · review 1 today to keep it'}${long && st.best > st.n ? ` · best ${st.best}` : ''}`
+}
+function deckLater() { const v = lsGet(K_OPP_LATER, null); return new Set(v && v.d === today() ? v.ids : []) }
+function deckList() {
+  const xs = oppReviewList().sort(oppSort), L = deckLater()
+  return [...xs.filter(o => !L.has(o.id)), ...xs.filter(o => L.has(o.id))]
+}
+function deckOpen() {
+  if (!oppReviewList().length) { toast('Nothing to review right now'); return }
+  _opp.deck = true; _opp.view = 'review'; _opp.open = null; _deck.rej = false
+  if (!document.getElementById('panel-opps')?.classList.contains('on')) navTo('opps'); else renderOpps()
+  deckShow()
+}
+function deckClose() {
+  _opp.deck = false; _deck.rej = false
+  document.getElementById('opp-deck')?.remove(); document.documentElement.classList.remove('odk-open')
+  if (document.getElementById('panel-opps')?.classList.contains('on')) renderOpps()
+}
+function deckHide() { const d = document.getElementById('opp-deck'); if (d) d.style.display = 'none'; document.documentElement.classList.remove('odk-open') }
+function deckCardHtml(o, cls) {
+  const img = o.images[0], c = o.contacts[0] || {}
+  const who = [c.name, oppCompany(o) !== o.title ? oppCompany(o) : ''].filter(Boolean).join(' · ')
+  return `<div class="odk-card${cls ? ' ' + cls : ''}"${cls ? '' : ' id="odk-cur"'}>
+    ${img ? `<div class="odk-img"><img src="${esc(img.url)}" alt="" referrerpolicy="no-referrer" draggable="false" onerror="this.parentNode.classList.add('none');this.remove()"></div>` : '<div class="odk-img none"></div>'}
+    <div class="odk-b">
+      <div class="ld-top"><span class="ld-name">${oppTierBadge(o)}${esc(o.title || '(untitled)')}</span>${o.estValue ? `<span class="num ld-amt ld-est">~${fmt(o.estValue)}</span>` : ''}</div>
+      <div class="ld-chips">${oppKindChips(o)}${o.category ? `<span class="bdg bdg-gr">${esc(o.category)}</span>` : ''}${o.eventType ? `<span class="ld-src">${esc(o.eventType)}</span>` : ''}</div>
+      ${o.eventDate ? `<div class="ld-ev">${icon('calendar', 12)} ${fmtDate(o.eventDate)} · ${oppDays(o.eventDate)}</div>` : ''}
+      ${who ? `<div class="odk-who">${icon('users', 12)} ${esc(who)}</div>` : ''}
+      ${o.suggestedPrice ? `<div class="opp-price">Suggested price: ${esc(o.suggestedPrice.split(/\n/)[0])}</div>` : ''}
+      ${o.whyFlagged ? `<div class="odk-why">${esc(o.whyFlagged)}</div>` : ''}
+      ${o.summary ? `<div class="odk-sum">${esc(o.summary)}</div>` : ''}
+      <div class="odk-more">Tap for full details</div>
+    </div>
+  </div>`
+}
+function deckShow() {
+  if (!_opp.deck) return
+  if (!document.getElementById('panel-opps')?.classList.contains('on')) { _opp.deck = false; deckHide(); document.getElementById('opp-deck')?.remove(); return }   // left the tab
+  let el = document.getElementById('opp-deck')
+  if (!el) { el = document.createElement('div'); el.id = 'opp-deck'; el.className = 'odk no-swipe'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Review opportunities'); document.body.appendChild(el) }
+  el.style.display = ''; document.documentElement.classList.add('odk-open')
+  const xs = deckList(), o = xs[0], st = oppStreak()
+  const top = `<div class="odk-top"><button class="odk-x" onclick="deckClose()" aria-label="Close review mode">${icon('x', 18)}</button>
+    <span class="odk-prog">${o ? `<span class="num">${xs.length}</span> left` : 'Done'}</span>
+    <span class="odk-streak">${icon('zap', 13)} ${st.n ? `${st.n}-day streak` : 'No streak yet'}</span></div>`
+  if (!o) {
+    el.innerHTML = top + `<div class="odk-done">${icon('check-circle', 28)}<h3>All caught up</h3><p>${st.today ? `${st.n}-day streak. See you after the next engine run.` : 'Nothing left to review.'}${st.best > 1 ? ` Best streak: ${st.best} days.` : ''}</p><button class="btn btn-p" onclick="deckClose()">Back to Opportunities</button></div>`
+    return
+  }
+  const next = xs[1]
+  const fu = oppIsFollow(o)
+  const sheet = _deck.rej ? `<div class="odk-sheet" role="dialog" aria-label="Reject">
+      <div class="odk-sh-h">${fu ? 'Skip follow-up' : 'Reject'}: ${esc(o.title || 'opportunity')}</div>
+      <span class="dv-lbl">${fu ? 'Fit (optional)' : 'Fit'}</span>
+      <div class="fb-stars" id="odk-stars">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="fb-star${n <= _deck.fit ? ' on' : ''}" onclick="deckFit(${n})" aria-label="${n} star${n > 1 ? 's' : ''}">${icon('star', 22)}</button>`).join('')}</div>
+      <span class="dv-lbl">Reason (optional)</span>
+      <div class="opp-chips">${REJ_REASONS.map(r => `<button class="fbtn${_deck.reason === r ? ' active' : ''}" data-r="${esc(r)}" onclick="deckReason(this.dataset.r)">${esc(r)}</button>`).join('')}</div>
+      <div class="odk-sh-a"><button class="btn btn-s" onclick="deckRejCancel()">Cancel</button><button class="btn btn-p odk-rej-go" onclick="deckRejGo()">${fu ? 'Skip' : 'Reject'}</button></div>
+    </div>` : ''
+  el.innerHTML = top + `<div class="odk-stage">${next ? deckCardHtml(next, 'odk-next') : ''}${deckCardHtml(o)}
+      <div class="odk-stamp odk-st-yes">Approve</div><div class="odk-stamp odk-st-no">Reject</div><div class="odk-stamp odk-st-later">Later</div></div>
+    <div class="odk-acts">
+      <button class="odk-btn odk-no" onclick="deckAct('reject')" aria-label="Reject">${icon('x', 22)}<span>Reject</span></button>
+      <button class="odk-btn odk-later" onclick="deckAct('later')" aria-label="Later">${icon('clock', 20)}<span>Later</span></button>
+      <button class="odk-btn odk-yes" onclick="deckAct('approve')" aria-label="Approve">${icon('check-circle', 22)}<span>Approve</span></button>
+    </div>
+    <div class="odk-hint"><kbd>←</kbd> reject <kbd>↑</kbd> later <kbd>→</kbd> approve <kbd>esc</kbd> close</div>${sheet}`
+  if (!_deck.rej) deckDrag(document.getElementById('odk-cur'), o)
+}
+function deckFly(dir, then) {
+  const c = document.getElementById('odk-cur')
+  if (!c) { then(); return }
+  c.style.transition = 'transform .22s cubic-bezier(.22,1,.36,1), opacity .22s'
+  c.style.transform = dir === 'up' ? 'translateY(-110vh)' : `translateX(${dir === 'right' ? '' : '-'}120vw) rotate(${dir === 'right' ? 18 : -18}deg)`
+  c.style.opacity = '0'
+  setTimeout(then, 200)
+}
+function deckAct(a) {
+  const o = deckList()[0]; if (!o || _deck.rej) return
+  if (a === 'later') {
+    deckFly('up', () => { const L = deckLater(); L.add(o.id); lsSet(K_OPP_LATER, { d: today(), ids: [...L] }); deckShow() })
+  } else if (a === 'approve') {
+    deckFly('right', () => { oppOpen(o.id); setTimeout(() => document.querySelector('#opp-body .opp-draft')?.scrollIntoView({ block: 'start' }), 60) })
+  } else if (a === 'reject') {
+    _deck.rej = true; _deck.fit = oppPending(o.id) ? +oppPending(o.id).fitScore || 0 : 0; _deck.reason = ''; deckShow()
+  }
+}
+function deckFit(n) { _deck.fit = _deck.fit === n ? 0 : n; deckShow() }
+function deckReason(r) { _deck.reason = _deck.reason === r ? '' : r; deckShow() }
+function deckRejCancel() { _deck.rej = false; deckShow() }
+function deckRejGo() {
+  const o = deckList()[0]; if (!o) return
+  if (!_deck.fit && !oppIsFollow(o)) { toast('Give it a fit score first (1 to 5 stars)'); const s = document.getElementById('odk-stars'); if (s) { s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake') } return }
+  const pf = oppPending(o.id)
+  _opp.open = o.id; _opp.rejOpen = false; _opp.rejReason = _deck.reason
+  _opp.fb = { fit: _deck.fit, reasons: new Set(pf?.reasons || []), note: pf?.note || '', proof: pf?.proofUsed ?? o.proof ?? '' }
+  _deck.rej = false
+  oppReject()          // hides it, 6s Undo, renderOpps -> next card
+  if (_opp.open) { _opp.open = null; renderOpps() }
+}
+// Drag the top card: past ~100px left/right or up commits; a tap opens the full detail
+function deckDrag(card, o) {
+  if (!card) return
+  let sx = 0, sy = 0, dx = 0, dy = 0, on = false, id = null
+  const st = k => card.parentNode.querySelector('.odk-st-' + k)
+  const paint = () => {
+    card.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 22}deg)`
+    const up = dy < -40 && Math.abs(dx) < 70
+    st('yes').style.opacity = !up && dx > 30 ? Math.min(1, (dx - 30) / 70) : 0
+    st('no').style.opacity = !up && dx < -30 ? Math.min(1, (-dx - 30) / 70) : 0
+    st('later').style.opacity = up ? Math.min(1, (-dy - 40) / 60) : 0
+  }
+  card.addEventListener('pointerdown', e => {
+    if (e.button > 0) return
+    on = true; id = e.pointerId; sx = e.clientX; sy = e.clientY; dx = dy = 0
+    card.setPointerCapture(id); card.style.transition = 'none'
+  })
+  card.addEventListener('pointermove', e => { if (!on || e.pointerId !== id) return; dx = e.clientX - sx; dy = Math.min(0, e.clientY - sy) * 1 + Math.max(0, e.clientY - sy) * .25; paint() })
+  const end = e => {
+    if (!on || e.pointerId !== id) return
+    on = false
+    if (Math.abs(dx) < 6 && Math.abs(dy) < 6) { if (e.type === 'pointerup') deckFly('right', () => oppOpen(o.id)); return }
+    if (dx > 100) deckAct('approve')
+    else if (dx < -100) { card.style.transition = 'transform .2s'; card.style.transform = ''; deckAct('reject') }
+    else if (dy < -100 && Math.abs(dx) < 80) deckAct('later')
+    else { card.style.transition = 'transform .2s cubic-bezier(.22,1,.36,1)'; dx = dy = 0; paint() }
+  }
+  card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end)
+}
+document.addEventListener('keydown', e => {
+  if (!_opp.deck || document.getElementById('opp-deck')?.style.display === 'none' || e.metaKey || e.ctrlKey || e.altKey) return
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return
+  if (_deck.rej) {
+    if (e.key === 'Escape') { e.preventDefault(); deckRejCancel() }
+    else if (/^[1-5]$/.test(e.key)) { e.preventDefault(); _deck.fit = +e.key; deckShow() }
+    else if (e.key === 'Enter') { e.preventDefault(); deckRejGo() }
+    return
+  }
+  const k = { ArrowRight: 'approve', ArrowLeft: 'reject', ArrowUp: 'later' }[e.key]
+  if (k) { e.preventDefault(); deckAct(k) } else if (e.key === 'Escape') { e.preventDefault(); deckClose() }
+})
 
 // ── FEEDBACK LOOP ─────────────────────────────────────────────
 // Every Approve/Reject writes a row to the Sheets tab "Feedback" (fit score 1-5 required, reason
