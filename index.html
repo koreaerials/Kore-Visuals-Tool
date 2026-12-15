@@ -1922,6 +1922,27 @@ html[data-theme] .odk-done svg{color:var(--green)}
 html[data-theme] .odk-done h3{font-size:20px;font-weight:600;color:var(--text);margin:4px 0 0}
 html[data-theme] .odk-done p{margin:0 0 12px;line-height:1.5}
 html[data-theme] .odk-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin-bottom:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:13px;color:var(--text-2)}
+/* Google Business Profile card (quiet buttons, one-line review link) */
+html[data-theme] .gbp-links{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 16px}
+html[data-theme] .gbp-btn{min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-size:13px;font-weight:500;box-shadow:none;transition:background-color .15s,border-color .15s}
+html[data-theme] .gbp-btn svg{color:var(--text-2)}
+html[data-theme] .gbp-btn:hover{background:var(--hover);border-color:var(--line-2);color:var(--text)}
+html[data-theme] .gbp-btn:focus{outline:none}
+html[data-theme] .gbp-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html[data-theme] .gbp-rev{gap:16px;padding-top:16px;align-items:center}
+html[data-theme] .gbp-rev-l{font-size:14px;font-weight:500;color:var(--text)}
+html[data-theme] .gbp-rev-u{margin-top:2px;font-size:13px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme] .gbp-rev-u a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line-2)}
+html[data-theme] .gbp-rev-u a:hover{color:var(--text)}
+html[data-theme] .gbp-rev-w{margin-top:6px;font-size:12px;line-height:1.45;color:var(--text-3);max-width:560px}
+html[data-theme] .gbp-rev-a{display:flex;gap:8px;flex:none}
+html[data-theme] .gbp-rev-a .btn{min-height:36px;display:inline-flex;align-items:center;gap:6px}
+@media(max-width:899px){
+  html[data-theme] .gbp-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-theme] .gbp-links .gbp-btn:last-child{grid-column:auto}
+  html[data-theme] .gbp-rev{flex-direction:column;align-items:stretch}
+  html[data-theme] .gbp-rev-a .btn{flex:1;justify-content:center;min-height:44px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.js"></script>
 <script>
@@ -7602,22 +7623,40 @@ function leadsCardHtml() {
   </section>`
 }
 function gbpCfg() { const c = socialCfg(); return { name: c.gbpName || 'Kore Aerials', review: c.gbpReviewLink || '' } }
-function gbpSearch(q) { return 'https://www.google.com/search?q=' + encodeURIComponent(q) }
+// Business Profile links (checked Dec 2026): business.google.com/performance and /posts are gone (404);
+// Performance, Add update and Edit live in Google's own panel, opened by searching with the profile's
+// ludocid (the same link Maps uses for "Manage your Business Profile"). Reviews and the manager still work.
+const GBP_CID = '16508080910852510381'   // Kore Aerials Maps listing (public)
+function gbpCid() {
+  const m = String(gbpCfg().review || '').match(/:0x([0-9a-f]{6,})/i)
+  try { if (m) return BigInt('0x' + m[1]).toString() } catch (e) {}
+  return GBP_CID
+}
+function gbpIsReviewLink(u) { return /g\.page\/r\/|\/review\b|writereview/i.test(u || '') }
+function gbpShortUrl(u) {
+  u = String(u || '').replace(/^https?:\/\/(www\.)?/, '')
+  if (/^g\.page\//.test(u)) return u
+  if (/^google\.[a-z.]+\/maps\/place\//.test(u)) return 'Google Maps listing'
+  return u.length > 48 ? u.slice(0, 46) + '…' : u
+}
 function gbpCardHtml() {
-  const c = gbpCfg()
+  const c = gbpCfg(), cid = gbpCid()
   const L = [
-    ['Manage profile', 'briefcase', gbpSearch('my business')],
-    ['Performance', 'bar-chart', 'https://business.google.com/performance'],
-    ['Reviews', 'star', 'https://business.google.com/reviews'],
-    ['Add update', 'pencil', 'https://business.google.com/posts'],
-    ['See it live', 'search', gbpSearch(c.name)],
+    ['Edit & performance', 'bar-chart', `https://www.google.com/search?q=${encodeURIComponent(c.name)}&ludocid=${cid}`, 'Google\'s profile panel: Edit profile, Performance, Add update, Ask for reviews'],
+    ['Reviews', 'star', 'https://business.google.com/reviews', 'Read and reply to reviews'],
+    ['Profile manager', 'briefcase', 'https://business.google.com/locations', 'Business Profile Manager'],
+    ['View on Maps', 'search', `https://www.google.com/maps?cid=${cid}`, 'Your listing as customers see it'],
   ]
+  const rev = c.review, direct = gbpIsReviewLink(rev)
   return `<section class="card gbp-card">
     <div class="dv-card-h"><h3>Google Business Profile</h3><button class="dv-link" onclick="gbpEdit()">Settings</button></div>
-    <div class="gbp-links">${L.map(([t, ic, u]) => `<a class="gbp-btn" href="${esc(u)}" target="_blank" rel="noopener">${icon(ic, 15)}<span>${t}</span></a>`).join('')}</div>
+    <div class="gbp-links">${L.map(([t, ic, u, tip]) => `<a class="gbp-btn" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(tip)}">${icon(ic, 15)}<span>${t}</span></a>`).join('')}</div>
     <div class="gbp-rev">
-      <div class="gbp-rev-txt"><div class="dv-att-t">Review link for clients</div><div class="dv-att-s">${c.review ? esc(c.review.replace(/^https?:\/\//, '')) : 'Not set yet. In your profile tap "Ask for reviews", copy the link and paste it in Settings.'}</div></div>
-      ${c.review ? `<span class="dv-acts"><button class="dv-link dv-link-2" onclick="gbpShare()">Share</button><button class="dv-link" onclick="gbpCopy()">Copy</button></span>` : `<span class="dv-acts"><button class="dv-link" onclick="gbpEdit()">Add link</button></span>`}
+      <div class="gbp-rev-txt"><div class="gbp-rev-l">Review link for clients</div>
+        <div class="gbp-rev-u">${rev ? `<a href="${esc(rev)}" target="_blank" rel="noopener">${esc(gbpShortUrl(rev))}</a>` : 'Not set yet'}</div>
+        ${rev && !direct ? '<div class="gbp-rev-w">This opens your listing, not the review box. In Edit &amp; performance tap Ask for reviews, copy that link and paste it in Settings.</div>' : !rev ? '<div class="gbp-rev-w">In Edit &amp; performance tap Ask for reviews, copy the link and paste it in Settings.</div>' : ''}
+      </div>
+      ${rev ? `<span class="gbp-rev-a"><button class="btn btn-s" onclick="gbpShare()">Share</button><button class="btn btn-p" onclick="gbpCopy()">${icon('copy', 14)} Copy</button></span>` : `<span class="gbp-rev-a"><button class="btn btn-p" onclick="gbpEdit()">Add link</button></span>`}
     </div>
   </section>`
 }
