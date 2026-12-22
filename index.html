@@ -1943,6 +1943,22 @@ html[data-theme] .gbp-rev-a .btn{min-height:36px;display:inline-flex;align-items
   html[data-theme] .gbp-rev{flex-direction:column;align-items:stretch}
   html[data-theme] .gbp-rev-a .btn{flex:1;justify-content:center;min-height:44px}
 }
+/* Combined invoice picker */
+html[data-theme] .jcomb{max-width:520px;width:100%}
+html[data-theme] .jcomb-p{margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--text-2)}
+html[data-theme] .jcomb-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+html[data-theme] .jcomb-row{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;margin:0}
+html[data-theme] .jcomb-row+.jcomb-row{border-top:1px solid var(--line)}
+html[data-theme] .jcomb-row:hover{background:var(--hover)}
+html[data-theme] .jcomb-row input{width:18px;height:18px;min-height:0;flex:none;accent-color:var(--accent);margin:0}
+html[data-theme] .jcomb-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html[data-theme] .jcomb-n b{font-weight:500;font-size:14px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme] .jcomb-n span{font-size:12px;color:var(--text-2)}
+html[data-theme] .jcomb-a{font-size:14px;color:var(--text)}
+html[data-theme] .jcomb-tot{display:flex;justify-content:space-between;align-items:baseline;padding:14px 2px 0;font-size:14px;color:var(--text-2)}
+html[data-theme] .jcomb-tot .num{font-size:20px;font-weight:600;color:var(--text)}
+html[data-theme] .jcomb-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 20px}
+@media(max-width:899px){html[data-theme] .jcomb-foot .btn{flex:1}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.js"></script>
 <script>
@@ -3612,13 +3628,7 @@ function saveIncRow(id){
   list[i]={...list[i],date,client,amount,pay,travel,profit:amount-travel,status,desc,filmingDate,...incJobRead('ier')}
   save(K.inc,list)
   // Sync income status → linked job stage (bidirectional)
-  const jobs=load(K.jobs), ji=jobs.findIndex(j=>j.incomeId===id)
-  if(ji>=0){
-    const cur=jobs[ji].stage
-    if(status==='Paid'&&cur!=='Paid'){jobs[ji].stage='Paid';save(K.jobs,jobs);gsQueueSync(K.jobs)}
-    else if(status==='Written Off'&&cur!=='Written Off'){jobs[ji].stage='Written Off';save(K.jobs,jobs);gsQueueSync(K.jobs)}
-    else if((status==='Pending'||status==='Unpaid')&&(cur==='Paid'||cur==='Written Off')){jobs[ji].stage='Invoiced';save(K.jobs,jobs);gsQueueSync(K.jobs)}
-  }
+  incSyncJobStages(id,status)
   editing.inc=null; renderIncTable(); renderJobsBoard(); renderDash(); toast('Job updated!')
 }
 
@@ -3741,7 +3751,15 @@ async function delInc(id) {
   if(entry?.calendarEventId) await gcDeleteEvent(entry.calendarEventId)
   // Delete linked job if one exists
   const jobs=load(K.jobs)
-  const linkedJob=jobs.find(j=>j.incomeId===id)
+  const linkedAll=jobs.filter(j=>j.incomeId===id)
+  if(linkedAll.length>1){
+    // Combined invoice: keep the jobs, just take them off the invoice
+    linkedAll.forEach(j=>{ j.incomeId=''; if(j.stage==='Invoiced'||j.stage==='Paid') j.stage='Delivered' })
+    save(K.jobs,jobs); gsQueueSync(K.jobs)
+    save(K.inc,list.filter(e=>e.id!==id)); renderIncTable(); renderJobsBoard(); renderDash(); toast(`Entry deleted. Its ${linkedAll.length} jobs are back in Delivered`)
+    return
+  }
+  const linkedJob=linkedAll[0]
   if(linkedJob){
     if(linkedJob.calendarEventId) await gcDeleteEvent(linkedJob.calendarEventId)
     save(K.jobs,jobs.filter(j=>j.id!==linkedJob.id)); gsQueueSync(K.jobs)
@@ -4245,8 +4263,10 @@ async function saveJob() {
   if(id){const i=list.findIndex(j=>j.id===id);if(i>=0)list[i]=entry}else list.push(entry)
   save(K.jobs,list); gsQueueSync(K.jobs)
   jobLinkLead(entry)
+  // Combined invoice: amount/name edits update its total and description
+  if(entry.incomeId && jobGroupMates(entry).length) jobGroupSync(entry.incomeId)
   // If stage is Invoiced, auto-create income as Pending
-  if(stage==='Invoiced') await jobCreateIncomeIfNeeded(entry)
+  else if(stage==='Invoiced') await jobCreateIncomeIfNeeded(entry)
   closeJobForm(); renderJobsBoard(); toast(id?'Job updated!':'Job created!')
 }
 
@@ -4280,7 +4300,8 @@ async function delJob(id) {
   const list=load(K.jobs)
   const job=list.find(j=>j.id===id)
   if(job?.calendarEventId) await gcDeleteEvent(job.calendarEventId)
-  save(K.jobs,list.filter(j=>j.id!==id)); renderJobsBoard(); toast('Job deleted')
+  const _gid=job&&job.incomeId&&jobGroupMates(job).length?job.incomeId:''
+  save(K.jobs,list.filter(j=>j.id!==id)); if(_gid) jobGroupSync(_gid); renderJobsBoard(); toast('Job deleted')
 }
 
 async function jobSetStage(id, stage) {
@@ -4288,8 +4309,18 @@ async function jobSetStage(id, stage) {
   // Keep the linked income entry in step with the job:
   //  back before Invoiced -> the unpaid entry the invoice created is removed (asks first)
   //  Paid -> Invoiced      -> the entry goes back to Pending
-  if(list[i].incomeId){
+  if(list[i].incomeId && !['Invoiced','Paid','Written Off'].includes(list[i].stage)){
+    // On a combined invoice before delivery: stage moves freely, it stays on the invoice
+    if(!load(K.inc).some(e=>e.id===list[i].incomeId)) list[i].incomeId=''
+  } else if(list[i].incomeId){
     const inc=load(K.inc), ii=inc.findIndex(e=>e.id===list[i].incomeId), e=inc[ii]
+    const mates=jobGroupMates(list[i])
+    if(e && mates.length && ['Booked','Shooting','Editing','Delivered'].includes(stage) && e.status!=='Paid'){
+      if(!confirm(`"${list[i].name}" is on a combined invoice with ${mates.length} other job${mates.length>1?'s':''}. Take it off that invoice (${fmt(e.amount)} becomes ${fmt((+e.amount||0)-(+list[i].amount||0))}) and move it to ${stage}?`)) return
+      list[i].incomeId=''; list[i].stage=stage; save(K.jobs,list); gsQueueSync(K.jobs)
+      jobGroupSync(e.id); renderJobsBoard(); renderIncTable(); renderDash()
+      toast('Taken off the combined invoice. Regenerate the PDF if you already sent it', 4500); return
+    }
     if(e && ['Booked','Shooting','Editing','Delivered'].includes(stage)){
       if(e.status==='Pending'||e.status==='Unpaid'){
         if(!confirm(`Moving "${list[i].name}" back to ${stage} removes its ${fmt(e.amount)} ${e.status.toLowerCase()} entry from Income. Continue?`)) return
@@ -4299,6 +4330,7 @@ async function jobSetStage(id, stage) {
       }
     } else if(e && stage==='Invoiced' && e.status==='Paid'){
       inc[ii].status='Pending'; save(K.inc,inc)
+      mates.forEach(m=>{ const k=list.findIndex(x=>x.id===m.id); if(k>=0&&list[k].stage==='Paid') list[k].stage='Invoiced' })
     } else if(!e) list[i].incomeId=''
   }
   list[i].stage=stage
@@ -4320,6 +4352,8 @@ async function jobMarkPaid(id) {
     // Income entry already exists — just mark it Paid
     const incList=load(K.inc); const ii=incList.findIndex(e=>e.id===job.incomeId)
     if(ii>=0){ const was=incList[ii].status; incList[ii].status='Paid'; if(!incList[ii].date) incList[ii].date=today(); save(K.inc,incList); gsQueueSync(K.inc); if(was!=='Paid') reviewAsk(incList[ii].client||job.clientName) }
+    // Combined invoice: every job on it is paid too
+    var _mates=jobGroupMates(job); _mates.forEach(m=>{ const k=list.findIndex(x=>x.id===m.id); if(k>=0) list[k].stage='Paid' })
   } else {
     // No income entry yet — create one as Paid
     // Carry over agreement link from job if present
@@ -4337,7 +4371,107 @@ async function jobMarkPaid(id) {
   list[i].stage='Paid'
   save(K.jobs,list); gsQueueSync(K.jobs)
   jobLinkLead(list[i])
-  renderJobsBoard(); renderIncTable(); renderDash(); toast(`${job.name} marked as paid`); kvConfetti()
+  renderJobsBoard(); renderIncTable(); renderDash(); toast(typeof _mates!=='undefined'&&_mates.length?`Combined invoice paid: ${_mates.length+1} jobs`:`${job.name} marked as paid`); kvConfetti()
+}
+
+// ── COMBINED INVOICES ────────────────────────────────────────
+// Several jobs (own filming dates, calendar events, stages) billed on ONE income entry:
+// every job on it carries the same incomeId. The entry's amount is the sum of its jobs and its
+// description lists them ("3 jobs: Boiler v2 VSL (Nov 29), ..."). Status changes on the entry
+// move all its jobs; Mark paid on any of them pays the whole invoice.
+function jobGroupMates(job) { return job && job.incomeId ? load(K.jobs).filter(j => j.incomeId === job.incomeId && j.id !== job.id) : [] }
+function jobSameClient(a, b) { return a.clientId && b.clientId ? a.clientId === b.clientId : (a.clientName || '').trim().toLowerCase() === (b.clientName || '').trim().toLowerCase() && !!(a.clientName || '').trim() }
+// Jobs of the same client that are not on any invoice yet (this one included)
+function jobBillable(job) { return load(K.jobs).filter(j => !j.incomeId && j.stage !== 'Paid' && j.stage !== 'Invoiced' && !JOB_PRE.includes(j.stage) && (j.id === job.id || jobSameClient(j, job))) }
+function jobGroupDesc(jobs) {
+  const xs = [...jobs].sort((a, b) => (a.filmingDate || '9999').localeCompare(b.filmingDate || '9999'))
+  return `${xs.length} jobs: ` + xs.map(j => j.name + (j.filmingDate ? ` (${fmtDate(j.filmingDate).replace(/,? \d{4}$/, '')})` : '')).join(', ')
+}
+// Recompute a combined entry from the jobs still on it (unpaid entries only; a paid one keeps what was paid)
+function jobGroupSync(incId) {
+  const jobs = load(K.jobs).filter(j => j.incomeId === incId)
+  const inc = load(K.inc), i = inc.findIndex(e => e.id === incId); if (i < 0) return
+  if (inc[i].status === 'Paid') return
+  if (!jobs.length) return
+  const amount = jobs.reduce((t, j) => t + (+j.amount || 0), 0)
+  inc[i] = { ...inc[i], amount, profit: amount - (+inc[i].travel || 0), desc: jobs.length > 1 ? jobGroupDesc(jobs) : jobs[0].name }
+  save(K.inc, inc); gsQueueSync(K.inc)
+}
+// Income status -> stage of every job on that entry
+function incSyncJobStages(incId, status) {
+  const jobs = load(K.jobs); let ch = false
+  jobs.forEach(j => {
+    if (j.incomeId !== incId) return
+    const cur = j.stage
+    if (status === 'Paid' && cur !== 'Paid') { j.stage = 'Paid'; ch = true }
+    else if (status === 'Written Off' && cur !== 'Written Off') { j.stage = 'Written Off'; ch = true }
+    else if ((status === 'Pending' || status === 'Unpaid') && (cur === 'Paid' || cur === 'Written Off')) { j.stage = 'Invoiced'; ch = true }
+  })
+  if (ch) { save(K.jobs, jobs); gsQueueSync(K.jobs) }
+}
+function jvGroupTag(job) {
+  const m = jobGroupMates(job); if (!m.length) return ''
+  return `<span class="jv-tag" title="${esc('Invoiced together with: ' + m.map(x => x.name).join(', '))}">${icon('receipt', 12)}Invoice with ${m.length} other${m.length > 1 ? 's' : ''}</span>`
+}
+let _jobComb = null
+function openJobCombine(id) {
+  const job = load(K.jobs).find(j => j.id === id); if (!job) return
+  const xs = jobBillable(job).sort((a, b) => (a.filmingDate || '9999').localeCompare(b.filmingDate || '9999'))
+  _jobComb = { id, sel: new Set(xs.map(j => j.id)) }
+  let ov = document.getElementById('jcomb-overlay')
+  if (!ov) { ov = document.createElement('div'); ov.className = 'smod-overlay'; ov.id = 'jcomb-overlay'; ov.onclick = e => { if (e.target === ov) closeJobCombine() }; document.body.appendChild(ov) }
+  ov.innerHTML = `<div class="smod jcomb" role="dialog" aria-label="Invoice jobs together">
+    <div class="smod-hdr"><span class="smod-ttl">Invoice together</span><button class="smod-close" onclick="closeJobCombine()" aria-label="Close">&#x2715;</button></div>
+    <div class="smod-body">
+      <p class="jcomb-p">${esc(job.clientName)} has ${xs.length} jobs not invoiced yet. Each job keeps its own filming date, calendar event and stage (ones not delivered yet stay where they are). They share one invoice and one payment.</p>
+      <div class="jcomb-list">${xs.map(j => `<label class="jcomb-row"><input type="checkbox" data-id="${j.id}" checked onchange="jobCombToggle(this)">
+        <span class="jcomb-n"><b>${esc(j.name)}</b><span>${j.filmingDate ? (j.filmingDate > today() ? 'Filming ' : 'Filmed ') + fmtDate(j.filmingDate) : 'No filming date'} · ${esc(j.stage)}</span></span>
+        <span class="num jcomb-a">${fmt(+j.amount || 0)}</span></label>`).join('')}</div>
+      <div class="jcomb-tot"><span>Invoice total</span><span class="num" id="jcomb-total"></span></div>
+    </div>
+    <div class="smod-footer jcomb-foot">
+      <button class="btn btn-s" onclick="closeJobCombine();jobSetStage('${job.id}','Invoiced')">Only this job</button>
+      <button class="btn btn-p" id="jcomb-go" onclick="jobCombineGo()">Create invoice</button>
+    </div>
+  </div>`
+  ov.classList.add('open'); jobCombTotal()
+}
+function closeJobCombine() { document.getElementById('jcomb-overlay')?.classList.remove('open'); _jobComb = null }
+function jobCombToggle(cb) { if (!_jobComb) return; cb.checked ? _jobComb.sel.add(cb.dataset.id) : _jobComb.sel.delete(cb.dataset.id); jobCombTotal() }
+function jobCombTotal() {
+  if (!_jobComb) return
+  const jobs = load(K.jobs).filter(j => _jobComb.sel.has(j.id)), t = jobs.reduce((s, j) => s + (+j.amount || 0), 0)
+  const el = document.getElementById('jcomb-total'); if (el) el.textContent = fmt(t)
+  const go = document.getElementById('jcomb-go'); if (go) { go.disabled = jobs.length < 1; go.textContent = jobs.length > 1 ? `Invoice ${jobs.length} jobs together` : 'Create invoice' }
+}
+async function jobCombineGo() {
+  if (!_jobComb) return
+  const list = load(K.jobs), jobs = list.filter(j => _jobComb.sel.has(j.id) && !j.incomeId)
+  if (!jobs.length) { toast('Pick at least one job'); return }
+  closeJobCombine()
+  if (jobs.length === 1) { await jobSetStage(jobs[0].id, 'Invoiced'); return }
+  jobs.sort((a, b) => (a.filmingDate || '9999').localeCompare(b.filmingDate || '9999'))
+  const first = jobs[0], amount = jobs.reduce((s, j) => s + (+j.amount || 0), 0)
+  const agr = jobs.map(j => j.agrId && load(K.agr).find(a => a.id === j.agrId)).find(a => a && a.driveFileId)
+  const incEntry = { id: uid(), date: today(), filmingDate: first.filmingDate || '', client: first.clientName || 'Unknown',
+    amount, pay: 'Other', travel: 0, profit: amount, status: 'Pending', desc: jobGroupDesc(jobs), invoiceNum: '',
+    agreementId: agr ? JSON.stringify([{ label: 'Agreement', fileId: agr.driveFileId }]) : '', calendarEventId: '', jobTime: '' }
+  const inc = load(K.inc); inc.push(incEntry); save(K.inc, inc); gsQueueSync(K.inc)
+  // Delivered jobs move to Invoiced; jobs not filmed/edited yet keep their stage and join the invoice
+  jobs.forEach(j => { const k = list.findIndex(x => x.id === j.id); list[k].incomeId = incEntry.id; if (list[k].stage === 'Delivered') list[k].stage = 'Invoiced' })
+  save(K.jobs, list); gsQueueSync(K.jobs)
+  jobs.forEach(j => { if (j.leadId) setTimeout(() => jobLinkLead(list.find(x => x.id === j.id)), 0) })
+  renderJobsBoard(); renderIncTable(); renderDash()
+  toast(`${jobs.length} jobs on one invoice: ${fmt(amount)}`)
+  // Open the invoice builder already filled in: this entry, one line per job
+  try {
+    openInvoiceModal()
+    selectInvClient(incEntry.client)
+    invSelectJob(incEntry.id)
+    document.getElementById('inv-items').innerHTML = ''
+    jobs.forEach(j => invAddLineItem(j.name + (j.filmingDate ? ` (filmed ${fmtDate(j.filmingDate)})` : ''), String(+j.amount || 0)))
+    invUpdateTotal()
+  } catch (e) { console.warn('invoice prefill', e) }
 }
 
 async function jobCreateIncomeIfNeeded(job) {
@@ -4526,13 +4660,7 @@ function updateIncField(id, field, val) {
   if(field==='status'&&val==='Paid'&&!wasPaid) reviewAsk(list[i].client)
   // Sync income status → linked job stage (bidirectional)
   if(field==='status'){
-    const jobs=load(K.jobs), ji=jobs.findIndex(j=>j.incomeId===id)
-    if(ji>=0){
-      const cur=jobs[ji].stage
-      if(val==='Paid'&&cur!=='Paid'){jobs[ji].stage='Paid';save(K.jobs,jobs);gsQueueSync(K.jobs)}
-      else if(val==='Written Off'&&cur!=='Written Off'){jobs[ji].stage='Written Off';save(K.jobs,jobs);gsQueueSync(K.jobs)}
-      else if((val==='Pending'||val==='Unpaid')&&(cur==='Paid'||cur==='Written Off')){jobs[ji].stage='Invoiced';save(K.jobs,jobs);gsQueueSync(K.jobs)}
-    }
+    incSyncJobStages(id,val)
   }
   renderIncTable(); renderJobsBoard(); renderDash()
 }
@@ -10591,13 +10719,16 @@ function jvNextBtn(job) {
   if (JOB_PRE.includes(job.stage)) return `<button class="jv-next" onclick="event.stopPropagation();jobToLead('${job.id}')" title="This job was a ${job.stage}: deals before booking live in Leads now">Move to Leads <span aria-hidden="true">→</span></button>`
   if (job.stage === 'Invoiced') return `<button class="jv-next jv-pay" onclick="event.stopPropagation();jobMarkPaid('${job.id}')">${icon('check-circle', 13)} Mark paid</button>`
   const n = JV_NEXT[job.stage]; if (!n) return ''
-  return `<button class="jv-next" onclick="event.stopPropagation();jobSetStage('${job.id}','${n}')" title="Move to ${n}">${JV_NEXT_LBL[job.stage]} <span aria-hidden="true">→</span></button>`
+  // Invoicing a job when the same client has other jobs not invoiced yet: offer to bill them together
+  const act = n === 'Invoiced' && !job.incomeId && jobBillable(job).length > 1 ? `openJobCombine('${job.id}')` : `jobSetStage('${job.id}','${n}')`
+  return `<button class="jv-next" onclick="event.stopPropagation();${act}" title="Move to ${n}">${JV_NEXT_LBL[job.stage]} <span aria-hidden="true">→</span></button>`
 }
 function jvMenu(job) {
   const moves = JOB_STAGES.filter(s => s !== job.stage && s !== 'Paid').map(s => ({ label: 'Move to ' + s, fn: `jobSetStage('${job.id}','${s}')` }))
   return kebab([
     { label: 'Edit job', icon: 'pencil', fn: `openJobForm('${job.id}')` },
     ...(job.stage !== 'Paid' ? [{ label: 'Mark paid', icon: 'check-circle', fn: `jobMarkPaid('${job.id}')` }] : []),
+    ...(!job.incomeId && jobBillable(job).length > 1 ? [{ label: 'Invoice with other jobs', icon: 'receipt', fn: `openJobCombine('${job.id}')` }] : []),
     ...(job.agrId ? [{ label: 'View agreement', icon: 'paperclip', fn: `viewJobAgreement('${job.agrId}')` }] : []),
     ...(jobLead(job) ? [{ label: 'Open lead', icon: 'users', fn: `jobOpenLead('${job.id}')` }] : []),
     ...(JOB_PRE.includes(job.stage) ? [{ label: 'Move to Leads', icon: 'users', fn: `jobToLead('${job.id}')` }, { label: 'Keep as Booked', icon: 'check-circle', fn: `jobKeepBooked('${job.id}')` }] : []),
@@ -10648,7 +10779,7 @@ function renderJobsBoard() {
           ondragstart="jvDragStart(event,'${job.id}')" ondragend="jvDragEnd(event)" onclick="openJobForm('${job.id}')" onkeydown="if(event.key==='Enter')openJobForm('${job.id}')">
           <div class="jv-name">${esc(job.name)}</div>
           ${job.clientName || job.amount ? `<div class="jv-card-top jv-meta"><span style="flex:1;min-width:0">${esc(job.clientName || '')}</span>${job.amount ? `<span class="jv-amt">${fmt(job.amount)}</span>` : ''}</div>` : ''}
-          ${w || job.location || job.agrId || jobLead(job) || JOB_PRE.includes(job.stage) ? `<div class="jv-tags">${JOB_PRE.includes(job.stage) ? jvTag('alert', 'Was ' + job.stage, 'jv-late') : ''}${w ? jvTag('calendar', w.lbl, w.tone ? 'jv-' + w.tone : '') : ''}${job.location ? jvTag('pin', esc(job.location)) : ''}${job.agrId ? jvTag('paperclip', 'Agreement') : ''}${jvLeadTag(job)}</div>` : ''}
+          ${w || job.location || job.agrId || jobLead(job) || JOB_PRE.includes(job.stage) || jobGroupMates(job).length ? `<div class="jv-tags">${JOB_PRE.includes(job.stage) ? jvTag('alert', 'Was ' + job.stage, 'jv-late') : ''}${w ? jvTag('calendar', w.lbl, w.tone ? 'jv-' + w.tone : '') : ''}${job.location ? jvTag('pin', esc(job.location)) : ''}${job.agrId ? jvTag('paperclip', 'Agreement') : ''}${jvLeadTag(job)}${jvGroupTag(job)}</div>` : ''}
           ${wxSlot(job)}
           <div class="jv-card-f">${jvNextBtn(job)}${jvMenu(job)}</div>
         </div>`
@@ -10670,7 +10801,7 @@ function renderJobsBoard() {
       const w = jvWhen(job)
       return `<div class="jv-row jv-st-${job.stage}${job.stage === 'Paid' ? ' jv-paid-row' : ''}" role="button" tabindex="0" onclick="openJobForm('${job.id}')" onkeydown="if(event.key==='Enter')openJobForm('${job.id}')">
         <span class="jv-c-st"><span class="jv-chip">${JOB_PRE.includes(job.stage) ? 'Was ' + job.stage : job.stage}</span></span>
-        <span class="jv-c-job jv-cell"><span style="font-weight:600">${esc(job.name)}</span>${job.clientName || jobLead(job) ? `<div class="jv-cell-2">${esc(job.clientName || '')}${jvLeadTag(job)}</div>` : ''}</span>
+        <span class="jv-c-job jv-cell"><span style="font-weight:600">${esc(job.name)}</span>${job.clientName || jobLead(job) || jobGroupMates(job).length ? `<div class="jv-cell-2">${esc(job.clientName || '')}${jvLeadTag(job)}${jvGroupTag(job)}</div>` : ''}</span>
         <span class="jv-c-when jv-cell">${w ? `<span class="${w.tone === 'late' ? 'jv-tag jv-late' : w.tone === 'soon' ? 'jv-tag jv-soon' : ''}">${w.lbl}</span>` : '<span style="color:var(--text-3)">No date</span>'}${job.location ? `<span class="jv-m-loc"> · ${esc(job.location)}</span>` : ''}</span>
         <span class="jv-loc jv-cell" style="color:var(--text-2)">${esc(job.location || '')}</span>
         <span class="jv-amt">${job.amount ? fmt(job.amount) : ''}</span>
@@ -12856,7 +12987,7 @@ async function fbCheckSent(force) {
 // Lead → outcome on its Feedback row. Called from leadPut on every lead change.
 function fbWonAmount(l) {
   const lj = l.jobId && load(K.jobs).find(j => j.id === l.jobId)
-  if (lj) { const inc = lj.incomeId && load(K.inc).find(e => e.id === lj.incomeId); return +(inc && inc.status === 'Paid' ? inc.amount : lj.amount) || +l.quote || 0 }
+  if (lj) { const inc = lj.incomeId && load(K.inc).find(e => e.id === lj.incomeId); return +(inc && inc.status === 'Paid' && !jobGroupMates(lj).length ? inc.amount : lj.amount) || +l.quote || 0 }
   const nm = ldClientName(l).toLowerCase()
   const jobs = load(K.jobs).filter(j => (j.clientName || '').toLowerCase() === nm && (!l.closedAt || (j.createdAt || j.filmingDate || '9999') >= l.closedAt.slice(0, 10)))
   return Math.max(0, ...jobs.map(j => +j.amount || 0)) || +l.quote || 0
