@@ -6116,6 +6116,23 @@ function docxKeepPaymentTogether(zip) {
   zip.file(f, xml)
 }
 
+// The templates in Drive still hold the review QR of an old Google listing. Swap the image next to
+// "Leave a Review!" for the current one. If the listing ever changes, update the link AND the PNG.
+// The PNG encodes: https://g.page/r/Ca1SxfYffBjlEAI/review
+const INV_REVIEW_QR_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAVwAAAFcAQAAAACsbTuBAAACQ0lEQVR4Xu1bW27DMAyzhv47N9j9j9UbxCfQIFF2ZA/dkI8CaSSi6JLCKOaEpahHShmozLudMHOpLCd4N3y543+Riz0+82pUBrAT3pUYjfhJ8uku9OgLPnODJ5AbnDH0oYpWGA30GKdOQPLSfb4UnMB6u4moNH2Vwk+iLfTV+BO3/6U8pu034raRKgk18lZDcfurkRv0EG4cHKhiRrkUUY26U2U5OBbkpQumoo0AbJu+WeKIT0+OBcmNUNx4LIGD1WmY39CwcixoyY1Q3HAS0bMSVDksmR0CItWP5EYwbnSslEAaC4A2GVOCccMqGlr7Mq2A/0QRDMVS1D1SN6JxY4kgc9Vr1L6EKsmNWNywHBbpqphP+E/Uvkqhuuspih7pN2L5DcQOA457NEFkSb/xArf/paipwPvUclXLAb+BNlzmKStCcMO0wplPo4prvaXfiMgNTUOOjTsvenAGqUp60WB+Y0QNVYbJfqyEub+K3j5MnNqgikYvYhyi0S2on+JI3QimG9ajR19e/KfmsJLPjjZ9z2r5HOtOUTQXXzA77jGlq4ergloKgyRF/+QdvOAdfN9NccWNkcwOjLFAw/v+jfzmK7LOpjdIxv+YmYjGtDlgY4GZp8Srbyzzw1Otw0Wc7MPG5IY5CjUV43kE35PtbiSV/4rK/5u1r3FqcfeZfVpjVDkM1p3H2alvzsX3ItIyz6OUoM0sR9Y3Ztye/NOcOTJVwpy5NOhZnkTQBxO4bakbwbjh0P0GyqSjaz/cSOpGMG78AOv225pxwtNaAAAAAElFTkSuQmCC'
+function docxSetReviewQr(zip) {
+  const f = 'word/document.xml', rf = 'word/_rels/document.xml.rels'
+  if (!zip.files[f] || !zip.files[rf]) return false
+  const xml = zip.files[f].asText(), at = xml.indexOf('Payment Details'); if (at < 0) return false
+  const para = xml.slice(xml.lastIndexOf('<w:p ', at), xml.indexOf('</w:p>', at))
+  const rid = (para.match(/r:embed="([^"]+)"/) || [])[1]; if (!rid) return false
+  const rel = (zip.files[rf].asText().match(/<Relationship [^>]*>/g) || []).find(r => r.includes(`Id="${rid}"`))
+  const target = rel && (rel.match(/Target="([^"]+)"/) || [])[1]
+  if (!target || !/\.png$/i.test(target)) return false
+  zip.file('word/' + target.replace(/^\/?(word\/)?/, ''), INV_REVIEW_QR_PNG, { base64: true })
+  return true
+}
+
 function escapeXml(str) {
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
 }
@@ -6481,6 +6498,7 @@ async function generateInvoice() {
     }
     fillDocxTemplate(zip, tplData)
     docxKeepPaymentTogether(zip)
+    if (!docxSetReviewQr(zip)) console.warn('Review QR not found in the invoice template')
     const filledBuf = zip.generate({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })
 
     // Upload filled docx → convert to Google Doc (placed in Invoices folder temporarily)
