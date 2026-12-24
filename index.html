@@ -6089,6 +6089,33 @@ function fillDocxTemplate(zip, data) {
   })
 }
 
+// Keep the "Payment Details / Leave a Review!" block (text + the anchored QR code) on one page.
+// Long invoices used to push it across the page break, cutting the QR in half. Every paragraph
+// from "Payment Details" to the second-to-last one gets keep-with-next (and keep-lines), so when
+// the block doesn't fit under the totals it moves to the next page as a whole.
+function docxKeepPaymentTogether(zip) {
+  const f = 'word/document.xml'; if (!zip.files[f]) return
+  let xml = zip.files[f].asText()
+  const at = xml.indexOf('Payment Details'); if (at < 0) return
+  const start = xml.lastIndexOf('<w:p ', at), end = xml.lastIndexOf('<w:sectPr')
+  if (start < 0 || end < start) return
+  const paras = [], re = /<w:p[ >][\s\S]*?<\/w:p>/g
+  re.lastIndex = start
+  let m
+  while ((m = re.exec(xml)) && m.index < end) paras.push([m.index, m[0]])
+  if (paras.length < 2) return
+  const keep = p => {
+    p = p.replace(/<w:keepNext w:val="0"\/>/, '<w:keepNext w:val="1"/>').replace(/<w:keepLines w:val="0"\/>/, '<w:keepLines w:val="1"/>')
+    if (!/<w:keepNext[ />]/.test(p)) p = /<w:pPr>/.test(p) ? p.replace('<w:pPr>', '<w:pPr><w:keepNext w:val="1"/><w:keepLines w:val="1"/>') : p.replace(/(<w:p[ >][^>]*?>|<w:p>)/, '$1<w:pPr><w:keepNext w:val="1"/><w:keepLines w:val="1"/></w:pPr>')
+    return p
+  }
+  for (let i = paras.length - 2; i >= 0; i--) {   // all but the last line of the block
+    const [pos, p] = paras[i]
+    xml = xml.slice(0, pos) + keep(p) + xml.slice(pos + p.length)
+  }
+  zip.file(f, xml)
+}
+
 function escapeXml(str) {
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
 }
@@ -6453,6 +6480,7 @@ async function generateInvoice() {
       tplData.showDeposit = true
     }
     fillDocxTemplate(zip, tplData)
+    docxKeepPaymentTogether(zip)
     const filledBuf = zip.generate({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })
 
     // Upload filled docx → convert to Google Doc (placed in Invoices folder temporarily)
